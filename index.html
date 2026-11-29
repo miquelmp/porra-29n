@@ -553,7 +553,7 @@ function fromCircs(j){
  return sum<=350?{rows,sum,circ:true}:null;
 }
 function partyOf(n){n=norm(n);
- if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO|COMUNS|EN COMU\b|COMPROMIS|ARA ?MES/.test(n))return'FA';if(/\bVOX\b/.test(n))return'Vox';
+ if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO|FRONT AMPLI|\bFA\b|COMUNS|EN COMU\b|COMPROMIS|ARA ?MES/.test(n))return'FA';if(/\bVOX\b/.test(n))return'Vox';
  if(/PSOE|\bPSC\b|SOCIALISTA/.test(n))return'PSOE';if(/\bPP\b|PARTIDO POPULAR/.test(n))return'PP';
  if(/\bERC\b|ESQUERRA REPUBLICANA/.test(n))return'ERC';if(/JUNTS|JXCAT/.test(n))return'Junts';
  if(/BILDU/.test(n))return'Bildu';if(/PNV|\bEAJ\b/.test(n))return'PNV';return'Altres'}
@@ -574,7 +574,8 @@ async function poll(){
    if(f&&!f.sum){setLive('wait',`Connexió OK, ${f.circ?'sense escons':'escons a 0'} ${hhmm(new Date())}${partTxt(j)}`)}
    else if(!f){const late=Date.now()>T21+20*60000;setLive('wait',`Connexió OK, sense escons ${hhmm(new Date())}${partTxt(j)}${late?' · Àrbitre → Dades rebudes':''}`)}
    else{
-    const res=zero(),map={},det={};f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s){(map[p]=map[p]||[]).push(`${x.n} ${x.s}`);(det[p]=det[p]||[]).push([x.n,x.s])}});
+    const canon=n=>norm(n).replace(/[º°ª.]/g,'').split(/[^A-Z0-9]+/).filter(Boolean).sort().join(' ');
+    const res=zero(),map={},det={},seen={};f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s){(map[p]=map[p]||[]).push(`${x.n} ${x.s}`);const c=p+'|'+canon(x.n);if(seen[c])seen[c][1]+=x.s;else{seen[c]=[x.n,x.s];(det[p]=det[p]||[]).push(seen[c])}}});
     Object.values(det).forEach(a=>a.sort((u,v)=>v[1]-u[1]));
     let pct=+findKey(j,PCTK,0);if(pct>0&&pct<=1&&f.sum>50)pct*=100;
     const tRaw=findKey(j,TIMEK,0),tt=tRaw&&!isNaN(Date.parse(tRaw))?new Date(tRaw):new Date();
