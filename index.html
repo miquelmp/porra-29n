@@ -516,7 +516,7 @@ async function poll(){
      draft={res:{...res},esc:state.esc};render(state);syncInputs();
      if(!SIMAPI)try{localStorage.setItem('porra29n',JSON.stringify(state))}catch(e){}}
     $("map").textContent='Assignació de candidatures: '+Object.entries(map).map(([p,l])=>`${p} ← ${l.join(', ')}`).join(' · ');
-    setLive('on',`En directe · comprovat a les ${hhmm(new Date())} · Font: ${SIMAPI?'simulacre':'29N Responde'}`);
+    setLive('on',`En directe ${hhmm(new Date())} · ${SIMAPI?'simulacre':'29N Responde'}`);
    }}
  }catch(e){fails++;next=Math.min(300000,45000*2**fails);
   setLive('',`Sense connexió amb el directe${fails>1?' (es reintenta cada pocs minuts)':''}. Si cal, entra els escons al panell de l'àrbitre.`)}
