@@ -198,7 +198,7 @@ html{scroll-behavior:smooth}
     </section>
     <section class="card" id="marcador">
       <h2>Classificació</h2>
-      <p class="mut" style="margin:-6px 0 12px;font-size:14px">Menys escons fallats = millor. Toca un nom per veure el detall.<span id="pwNote" hidden> El % és la probabilitat aproximada de guanyar, simulant 2.000 finals possibles.</span></p>
+      <p class="mut" style="margin:-6px 0 12px;font-size:14px">Menys escons fallats = millor. Toca un nom per veure el detall.<span id="pwNote" hidden> El % és la probabilitat aproximada de guanyar, calculada amb una simulació de Montecarlo de 2.000 finals possibles.</span></p>
       <ol class="board" id="board"></ol>
       <div class="btns" style="margin-top:14px"><button class="btn ghost" id="copy">Copia per al WhatsApp</button><span class="msg" id="copyMsg"></span></div>
     </section>
@@ -470,7 +470,7 @@ function waText(view){
  });
  const lead=rk.filter(x=>x.rk===1), second=rk.find(x=>x.rk>1);
  let head=done?'🏁 *ESCRUTINI COMPLET* 🏁':`⏱️ ${pct.toLocaleString('ca',{maximumFractionDigits:1})}% escrutat`;
- const out=[`🗳️ *PORRA 29-N* 🗳️`,head,bar,'',...lines,...(pwW?['_(% = probabilitat aproximada de guanyar)_']:[]),''];
+ const out=[`🗳️ *PORRA 29-N* 🗳️`,head,bar,'',...lines,...(pwW?['_(% = probabilitat de guanyar · simulació de Montecarlo)_']:[]),''];
  if(done)out.push(lead.length>1?`🤝 Empat a dalt entre ${lead.map(x=>x.n).join(' i ')}! Glòria compartida 🍾`:`🏆 *${lead[0].n}* guanya la porra! 🍾🎉`);
  else if(lead.length>1)out.push(`🤝 ${lead.map(x=>x.n).join(' i ')} empatats a dalt`);
  else if(second)out.push(`😎 ${lead[0].n} treu ${second.e-lead[0].e} escons a ${second.n}`);
