@@ -290,8 +290,8 @@ function drawHemi(res){
 
 /* ---------- càlculs ---------- */
 const errOf=(n,res)=>K.reduce((s,k,i)=>s+Math.abs(PRED[n][i]-res[k]),0);
-function ranking(res){
- const r=NAMES.map(n=>({n,e:errOf(n,res)})).sort((a,b)=>a.e-b.e||a.n.localeCompare(b.n));
+function ranking(res,pw){
+ const r=NAMES.map(n=>({n,e:errOf(n,res)})).sort((a,b)=>a.e-b.e||(pw?pw[b.n]-pw[a.n]:0)||a.n.localeCompare(b.n));
  r.forEach((x,i)=>x.rk=i&&x.e===r[i-1].e?r[i-1].rk:i+1);return r;
 }
 
@@ -341,8 +341,8 @@ function render(view){
  const right=res.PP+res.Vox, left=res.PSOE+res.Sumar+res.Podemos+res.ERC;
  $("blocs").innerHTML=`<div><span class="big" style="color:${right>=176?'#41d17a':'inherit'}">${right}</span>PP + Vox ${right>=176?'· majoria absoluta':'· en falten '+(176-right)}</div><div><span class="big">${left}</span>PSOE + Sumar + Podemos + ERC</div>`;
 
- const rk=ranking(res), maxE=Math.max(1,...rk.map(x=>x.e));
  const pw=live?winProb(res,view.esc):null;$("pwNote").hidden=!pw;
+ const rk=ranking(res,pw), maxE=Math.max(1,...rk.map(x=>x.e));
  const before={};document.querySelectorAll('#board .row').forEach(el=>before[el.dataset.n]=el.getBoundingClientRect().top);
  $("board").innerHTML=rk.map(x=>{
   const old=lastRanks?lastRanks[x.n]:null, d=old?old-x.rk:0;
@@ -456,13 +456,12 @@ if(!lockSim()){const lk=setInterval(()=>{if(lockSim())clearInterval(lk)},30000)}
 
 /* ---------- text per al WhatsApp ---------- */
 function waText(view){
- const res=view.res, rk=ranking(res), pct=+view.esc||0, done=pct>=100;
+ const res=view.res, pct=+view.esc||0, done=pct>=100, pwW=done?null:winProb(res,pct), rk=ranking(res,pwW);
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  const nums=['','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣'];
  const lastRk=Math.max(...rk.map(x=>x.rk));
  const bar='🟩'.repeat(Math.round(pct/10))+'⬜'.repeat(10-Math.round(pct/10));
  const prev=view.prev||null;
- const pwW=done?null:winProb(res,pct);
  const tail=['comença a assajar el discurs de derrota 🎤','demana un taxi 🚕','això no ho arregla ni el vot exterior 📮','a la propera, porra de Champions ⚽','el D\'Hondt no t\'estima 💔'];
  const lines=rk.map(x=>{
   const ic=x.rk===1?'👑':x.rk===2?'🥈':x.rk===3?'🥉':x.rk===lastRk&&rk.length>3?'💀':nums[x.rk]||`${x.rk}.`;
