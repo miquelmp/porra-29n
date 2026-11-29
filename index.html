@@ -55,6 +55,7 @@ h2{font-size:32px;margin:0 0 14px}
 .r1 .rk{color:var(--gold)}.r2 .rk{color:#d6d6e0}.r3 .rk{color:#d98b4e}
 .nm{font-weight:700;font-size:18px;display:flex;gap:8px;align-items:center}
 .mv{font-size:13px;font-weight:700}
+.pwnote{font-size:13px;margin:10px 2px 0}.pwnote[hidden]{display:none}
 .pw{font-size:12px;font-weight:700;background:#14121c;color:var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}.lead .pw{background:var(--gold);color:#1b1608}.up{color:var(--ok)}.dn{color:var(--ac)}
 .bar{height:6px;background:#14121c;border-radius:9px;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .6s}
@@ -198,8 +199,9 @@ html{scroll-behavior:smooth}
     </section>
     <section class="card" id="marcador">
       <h2>Classificació</h2>
-      <p class="mut" style="margin:-6px 0 12px;font-size:14px">Menys escons fallats = millor. Toca un nom per veure el detall.<span id="pwNote" hidden> El % és la probabilitat aproximada de guanyar, calculada amb una simulació de Montecarlo de 2.000 finals possibles.</span></p>
+      <p class="mut" style="margin:-6px 0 12px;font-size:14px">Menys escons fallats = millor. Toca un nom per veure el detall.</p>
       <ol class="board" id="board"></ol>
+      <p class="mut pwnote" id="pwNote" hidden><b>%</b> = probabilitat aproximada de guanyar. Simulació de Montecarlo: 2.000 finals possibles a partir del recompte actual. Un 48% vol dir que guanya en uns 960.</p>
       <div class="btns" style="margin-top:14px"><button class="btn ghost" id="copy">Copia per al WhatsApp</button><span class="msg" id="copyMsg"></span></div>
     </section>
   </div>
