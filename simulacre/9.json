@@ -1,0 +1,68 @@
+{
+ "disponible": true,
+ "generated_at": "2026-11-29T23:30:00+01:00",
+ "counted_pct": 95.7,
+ "phase": "escrutinio",
+ "results": [
+  {
+   "candidacy": "C01",
+   "acronym": "PP",
+   "seats": 132,
+   "votes": 8085591
+  },
+  {
+   "candidacy": "C02",
+   "acronym": "PSOE",
+   "seats": 120,
+   "votes": 7342270
+  },
+  {
+   "candidacy": "C03",
+   "acronym": "VOX",
+   "seats": 56,
+   "votes": 3426959
+  },
+  {
+   "candidacy": "C04",
+   "acronym": "FRENTE AMPLIO",
+   "seats": 13,
+   "votes": 804527
+  },
+  {
+   "candidacy": "C05",
+   "acronym": "PODEMOS",
+   "seats": 2,
+   "votes": 124055
+  },
+  {
+   "candidacy": "C06",
+   "acronym": "ERC",
+   "seats": 9,
+   "votes": 578868
+  },
+  {
+   "candidacy": "C07",
+   "acronym": "JxCAT-JUNTS",
+   "seats": 6,
+   "votes": 369469
+  },
+  {
+   "candidacy": "C08",
+   "acronym": "EH Bildu",
+   "seats": 6,
+   "votes": 401962
+  },
+  {
+   "candidacy": "C09",
+   "acronym": "EAJ-PNV",
+   "seats": 5,
+   "votes": 335388
+  },
+  {
+   "candidacy": "C10",
+   "acronym": "BNG",
+   "seats": 1,
+   "votes": 81450
+  }
+ ]
+}

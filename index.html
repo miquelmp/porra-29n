@@ -220,6 +220,7 @@ html{scroll-behavior:smooth}
   <details class="card" style="margin-top:34px">
     <summary>D'on surten les dades?</summary>
     <p class="mut" style="font-size:15px">Directe: la pàgina consulta cada 45 segons el JSON públic de <a href="https://29nresponde.es/ca/resultados/" style="color:var(--ink)">29N Responde</a> (resultats provisionals del Ministeri de l'Interior, redistribuïts amb llicència CC BY 4.0). Només funciona si la pàgina està allotjada en una web pròpia i el servidor de dades ho permet; dins de Claude, el navegador ho bloqueja i cal fer servir el panell de l'àrbitre o una captura. Els resultats de la nit són provisionals.</p>
+    <p style="font-size:15px"><a href="?simulacre" style="color:var(--ink)">Prova el simulacre de l'API</a> · <a href="./" style="color:var(--ink)">Torna al directe real</a></p>
     <p style="font-size:15px">Recompte oficial: web i app «29N Elecciones Generales 2026» del Ministeri de l'Interior (<a href="https://www.interior.gob.es/" style="color:var(--ink)">interior.gob.es</a>).</p>
   </details>
 </div></main>
@@ -281,8 +282,8 @@ function render(view){
  $("miniEsc").textContent=$("escPct").textContent;
  {const r0=ranking(res);$("miniLead").textContent=!live?'Esperant resultats':'Lidera '+r0.filter(x=>x.rk===1).map(x=>x.n).join(' i ')+' · '+r0[0].e+' fallats';}
  $("upd").textContent=view.t?new Date(view.t).toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}):'—';
- const b=$("banner");b.className='banner'+(simOn?' sim':'');
- b.textContent=simOn?'Simulació en marxa: resultats inventats per provar la pàgina. No es publica res.':
+ const b=$("banner");b.className='banner'+(simOn||SIMAPI?' sim':'');
+ b.textContent=SIMAPI?`Simulacre de l'API: dades inventades servides com si fossin el directe (pas ${Math.min(simStep,SIMN)} de ${SIMN}, un cada 7 s).`:simOn?'Simulació en marxa: resultats inventats per provar la pàgina. No es publica res.':
   !live?'Encara no hi ha dades. Els col·legis tanquen a les 20:00 i el recompte comença a arribar a partir de llavors.':
   view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
 
@@ -392,6 +393,9 @@ $("copy").addEventListener('click',async()=>{
 
 /* ---------- directe ---------- */
 const FEED='https://datos.29nresponde.es/resultados-29n.json';
+const SIMAPI=(()=>{try{return new URLSearchParams(location.search).has('simulacre')}catch(e){return false}})();
+const SIMN=10;let simStep=0;
+const feedUrl=()=>SIMAPI?`simulacre/${Math.min(SIMN,++simStep)}.json`:FEED;
 let liveOn=true, fails=0, liveTimer=null, lastSig='';
 const nk=k=>norm(k).toLowerCase().replace(/[^a-z_]/g,'');
 function norm(x){return String(x==null?'':x).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()}
@@ -424,9 +428,9 @@ function setLive(cls,txt){$("live").className='live '+cls;$("liveTxt").textConte
 const hhmm=d=>d.toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Madrid'});
 async function poll(){
  clearTimeout(liveTimer);if(!liveOn){setLive('','Directe aturat: resultats entrats a mà.');return}
- let next=45000;
+ let next=SIMAPI?7000:45000;
  try{
-  const r=await fetch(FEED,{cache:'no-store'});if(!r.ok)throw new Error('http');
+  const r=await fetch(feedUrl(),{cache:'no-store'});if(!r.ok)throw new Error('http');
   const j=await r.json();fails=0;
   if(j&&j.disponible===false){setLive('wait',`Connectat. Encara no hi ha resultats (comprovat a les ${hhmm(new Date())}).`)}
   else{
@@ -440,18 +444,18 @@ async function poll(){
     if(sig!==lastSig&&!simOn){lastSig=sig;
      state={res,esc:Number.isFinite(pct)?Math.round(pct*10)/10:state.esc,t:tt.toISOString(),prev:lastRanks};
      draft={res:{...res},esc:state.esc};render(state);syncInputs();
-     try{localStorage.setItem('porra29n',JSON.stringify(state))}catch(e){}}
+     if(!SIMAPI)try{localStorage.setItem('porra29n',JSON.stringify(state))}catch(e){}}
     $("map").textContent='Assignació de candidatures: '+Object.entries(map).map(([p,l])=>`${p} ← ${l.join(', ')}`).join(' · ');
-    setLive('on',`En directe · comprovat a les ${hhmm(new Date())} · Font: 29N Responde`);
+    setLive('on',`En directe · comprovat a les ${hhmm(new Date())} · Font: ${SIMAPI?'simulacre':'29N Responde'}`);
    }}
  }catch(e){fails++;next=Math.min(300000,45000*2**fails);
   setLive('',`Sense connexió amb el directe${fails>1?' (es reintenta cada pocs minuts)':''}. Fes servir el panell de l'àrbitre o una captura.`)}
- liveTimer=setTimeout(poll,next+Math.random()*4000);
+ liveTimer=setTimeout(poll,SIMAPI?next:next+Math.random()*4000);
 }
 $("liveOn").addEventListener('change',e=>{liveOn=e.target.checked;if(liveOn){fails=0;lastSig=''}poll()});
 
 /* ---------- inici ---------- */
-if(!state.t){try{const l=JSON.parse(localStorage.getItem('porra29n'));if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
+if(!state.t&&!SIMAPI){try{const l=JSON.parse(localStorage.getItem('porra29n'));if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
 draft={res:{...state.res},esc:state.esc};
 render(state);syncInputs();poll();
 let sample=null;
