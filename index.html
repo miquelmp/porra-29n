@@ -55,6 +55,7 @@ h2{font-size:32px;margin:0 0 14px}
 .r1 .rk{color:var(--gold)}.r2 .rk{color:#d6d6e0}.r3 .rk{color:#d98b4e}
 .nm{font-weight:700;font-size:18px;display:flex;gap:8px;align-items:center}
 .mv{font-size:13px;font-weight:700}
+.rawbox{margin:8px 0;background:var(--bg3);border-radius:12px;padding:4px 12px 12px}.rawbox pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:320px;overflow:auto;background:#14121c;padding:10px;border-radius:8px}
 .pwnote{font-size:13px;margin:10px 2px 0}.pwnote[hidden]{display:none}
 .pw{font-size:12px;font-weight:700;background:#14121c;color:var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}.lead .pw{background:var(--gold);color:#1b1608}.up{color:var(--ok)}.dn{color:var(--ac)}
 .bar{height:6px;background:#14121c;border-radius:9px;margin-top:6px;overflow:hidden}
@@ -222,6 +223,7 @@ html{scroll-behavior:smooth}
     <p class="mut" style="margin:-6px 0 0;font-size:15px">Només cal si el directe falla. Si treus el directe automàtic, pots entrar els escons a mà. Ho veuràs només en aquest mòbil; per passar-ho al grup, fes servir <b>Copia per al WhatsApp</b>.</p>
     <label class="tog"><input type="checkbox" id="liveOn" checked> Directe automàtic (29N Responde)</label>
     <div class="map" id="map"></div>
+    <details class="rawbox"><summary>Dades rebudes (diagnòstic)</summary><pre id="raw">Encara no s'ha rebut res.</pre><button class="btn ghost" id="copyRaw" type="button">Copia les dades</button><span class="msg" id="rawMsg"></span></details>
     <div class="shot" id="shotBox" hidden>
       <label class="btn" for="shot" style="display:inline-flex;align-items:center">Llegeix una captura del recompte</label>
       <input type="file" id="shot" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
@@ -504,14 +506,26 @@ const SEATK=['seats','escanos','escaos','diputados','electos','escons'];
 const NAMEK=['acronym','siglas','sigla','abreviatura','partido','party','nombre','name','candidatura','label','candidacy'];
 const PCTK=['counted_pct','escrutado','pct_escrutado','porcentaje_escrutado','escrutinio','escrutat','mesas_escrutadas_pct','pct_mesas_escrutadas'];
 const TIMEK=['generated_at','actualizado','updated_at','updated','timestamp','fecha'];
+const nk2=k=>norm(k).toLowerCase().replace(/[^a-z0-9_]/g,'');
+const isSeatK=k=>{k=nk2(k);return /^(seats?|escan|escon|escanys|diputad|electos|elegidos)/.test(k)&&!/(pct|porc|percent|dif|var|prev|anterior|ant|hist|19|20\d\d|_\d)/.test(k)};
+const seatOrder=ks=>ks.filter(isSeatK).sort((a,b)=>nk2(a).length-nk2(b).length);
+const NAMEP=['acronym','sigla','abrev','short','partido','party','candidatura','candidacy','formacion','nombre','name','label','id'];
+const nameKey=keys=>{for(const t of NAMEP){const k=keys.find(k=>nk(k).includes(t));if(k)return k}return null};
+const seatVal=v=>{if(v&&typeof v==='object'){for(const [k,x] of Object.entries(v))if(/total|obten|actual|valor|value|num|^n$/.test(nk(k))&&x!=null&&typeof x!=='object')return Math.round(+x);return NaN}return Math.round(+v)};
 function findRows(o,d){
- if(d>6||!o||typeof o!=='object')return null;let best=null;
+ if(d>7||!o||typeof o!=='object')return null;let best=null;
+ const take=(rows)=>{rows=rows.filter(r=>r.n&&Number.isFinite(r.s)&&r.s>=0);const sum=rows.reduce((a,r)=>a+r.s,0);if(rows.length>=3&&sum<=350&&(!best||sum>best.sum))best={rows,sum}};
  if(Array.isArray(o)&&o.length&&o.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){
   const keys=[...new Set(o.flatMap(Object.keys))];
-  const sk=keys.find(k=>SEATK.includes(nk(k)));
-  const nm=NAMEK.map(t=>keys.find(k=>nk(k)===t)).find(Boolean);
-  if(sk&&nm){const rows=o.map(x=>({n:String(x[nm]),s:Math.round(+x[sk])})).filter(r=>Number.isFinite(r.s)&&r.s>=0);
-   const sum=rows.reduce((a,r)=>a+r.s,0);if(sum<=350)best={rows,sum}}}
+  for(const sk of seatOrder(keys)){const nm=nameKey(keys.filter(k=>k!==sk&&!isSeatK(k)));if(nm)take(o.map(x=>({n:String(x[nm]??''),s:seatVal(x[sk])})))}
+ }else if(!Array.isArray(o)){
+  const ents=Object.entries(o);
+  // forma {"PP":{"escanos":120}, ...}
+  const objs=ents.filter(([k,v])=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).some(isSeatK));
+  if(objs.length>=3)take(objs.map(([k,v])=>{const sk=seatOrder(Object.keys(v))[0],nm=nameKey(Object.keys(v).filter(x=>!isSeatK(x)));return{n:nm?String(v[nm]):k,s:seatVal(v[sk])}}));
+  // forma {"escanos":{"PP":120,...}}
+  for(const [k,v] of ents)if(isSeatK(k)&&v&&typeof v==='object'&&!Array.isArray(v))take(Object.entries(v).map(([p,x])=>({n:p,s:seatVal(x)})));
+ }
  for(const v of Object.values(o)){const c=findRows(v,d+1);if(c&&(!best||c.sum>best.sum))best=c}
  return best;
 }
@@ -525,6 +539,7 @@ function partyOf(n){n=norm(n);
  if(/PSOE|\bPSC\b|SOCIALISTA/.test(n))return'PSOE';if(/\bPP\b|PARTIDO POPULAR/.test(n))return'PP';
  if(/\bERC\b|ESQUERRA REPUBLICANA/.test(n))return'ERC';if(/JUNTS|JXCAT/.test(n))return'Junts';
  if(/BILDU/.test(n))return'Bildu';if(/PNV|\bEAJ\b/.test(n))return'PNV';return'Altres'}
+function showRaw(t){const el=$("raw");if(!el)return;let keys='';try{const j=JSON.parse(t);keys=Array.isArray(j)?`[llista de ${j.length}]`:Object.keys(j).join(', ')}catch(e){keys='(no és JSON vàlid)'}el.textContent=`Rebut a les ${hhmm(new Date())} · ${t.length} caràcters\nClaus: ${keys}\n\n${t.slice(0,4000)}${t.length>4000?'\n…':''}`}
 function setLive(cls,txt){$("live").className='live '+cls;$("liveTxt").textContent=txt;$("miniLive").className='miniLive '+cls}
 const hhmm=d=>d.toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Madrid'});
 async function poll(){
@@ -532,11 +547,12 @@ async function poll(){
  let next=SIMAPI?7000:45000;
  try{
   const r=await fetch(feedUrl(),{cache:'no-store'});if(!r.ok)throw new Error('http');
-  const j=await r.json();fails=0;
+  const txt=await r.text();showRaw(txt);const j=JSON.parse(txt);fails=0;
   if(j&&j.disponible===false){setLive('wait',`Connexió OK, sense dades ${hhmm(new Date())}`)}
   else{
    const f=findRows(j,0);
-   if(!f||!f.sum){setLive('wait',`Connectat, però no trobo els escons al fitxer. Es manté l'últim resultat bo.`)}
+   if(f&&!f.sum){setLive('wait',`Connexió OK, escons a 0 ${hhmm(new Date())}`)}
+   else if(!f){setLive('wait',`Connectat, format desconegut ${hhmm(new Date())} · Àrbitre → Dades rebudes`)}
    else{
     const res=zero(),map={};f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s)(map[p]=map[p]||[]).push(`${x.n} ${x.s}`)});
     let pct=+findKey(j,PCTK,0);if(pct>0&&pct<=1&&f.sum>50)pct*=100;
@@ -553,6 +569,7 @@ async function poll(){
   setLive('',`Sense connexió amb el directe${fails>1?' (es reintenta cada pocs minuts)':''}. Si cal, entra els escons al panell de l'àrbitre.`)}
  liveTimer=setTimeout(poll,SIMAPI?next:next+Math.random()*4000);
 }
+$("copyRaw").addEventListener('click',async()=>{try{await navigator.clipboard.writeText($("raw").textContent);$("rawMsg").textContent='Copiat!'}catch(e){$("rawMsg").textContent='No s\'ha pogut copiar; fes una captura.'}});
 $("liveOn").addEventListener('change',e=>{liveOn=e.target.checked;if(liveOn){fails=0;lastSig=''}poll()});
 
 
