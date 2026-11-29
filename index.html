@@ -56,6 +56,7 @@ h2{font-size:32px;margin:0 0 14px}
 .nm{font-weight:700;font-size:18px;display:flex;gap:8px;align-items:center}
 .mv{font-size:13px;font-weight:700}
 .rawbox{margin:8px 0;background:var(--bg3);border-radius:12px;padding:4px 12px 12px}.rawbox pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:320px;overflow:auto;background:#14121c;padding:10px;border-radius:8px}
+.desg{margin-top:8px;font-size:13px;color:var(--mut);display:grid;gap:4px}.desg b{color:var(--ink)}.desg .dot{margin-right:6px;vertical-align:-1px}
 .pwnote{font-size:13px;margin:10px 2px 0}.pwnote[hidden]{display:none}
 .pw{font-size:12px;font-weight:700;background:#14121c;color:var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}.lead .pw{background:var(--gold);color:#1b1608}.up{color:var(--ok)}.dn{color:var(--ac)}
 .bar{height:6px;background:#14121c;border-radius:9px;margin-top:6px;overflow:hidden}
@@ -196,6 +197,7 @@ html{scroll-behavior:smooth}
       <h2>El Congrés ara mateix</h2>
       <svg id="hemi" viewBox="0 -18 420 246" role="img" aria-label="Hemicicle de 350 escons"></svg>
       <div class="legend" id="legend"></div>
+      <div class="desg" id="desg"></div>
       <div class="blocs" id="blocs"></div>
     </section>
     <section class="card" id="marcador">
@@ -339,6 +341,7 @@ function render(view){
   view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
 
  drawHemi(res);
+ {const d=view.det||{};$("desg").innerHTML=['Sumar','Altres'].filter(k=>d[k]&&d[k].length&&res[k]).map(k=>`<div><i class="dot" style="background:${COL[k]}"></i><b>${k}:</b> ${d[k].map(([n,v])=>`${esc(n)} <b>${+v}</b>`).join(' · ')}</div>`).join('')}
  $("legend").innerHTML=P.map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${k} <b>${res[k]}</b></span>`).join('')+(sum<350?`<span><i class="dot" style="background:#3a3554"></i>Pendents <b>${350-sum}</b></span>`:'');
  const right=res.PP+res.Vox, left=res.PSOE+res.Sumar+res.Podemos+res.ERC;
  $("blocs").innerHTML=`<div><span class="big" style="color:${right>=176?'#41d17a':'inherit'}">${right}</span>PP + Vox ${right>=176?'· majoria absoluta':'· en falten '+(176-right)}</div><div><span class="big">${left}</span>PSOE + Sumar + Podemos + ERC</div>`;
@@ -570,12 +573,13 @@ async function poll(){
    if(f&&!f.sum){setLive('wait',`Connexió OK, ${f.circ?'sense escons':'escons a 0'} ${hhmm(new Date())}${partTxt(j)}`)}
    else if(!f){const late=Date.now()>T21+20*60000;setLive('wait',`Connexió OK, sense escons ${hhmm(new Date())}${partTxt(j)}${late?' · Àrbitre → Dades rebudes':''}`)}
    else{
-    const res=zero(),map={};f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s)(map[p]=map[p]||[]).push(`${x.n} ${x.s}`)});
+    const res=zero(),map={},det={};f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s){(map[p]=map[p]||[]).push(`${x.n} ${x.s}`);(det[p]=det[p]||[]).push([x.n,x.s])}});
+    Object.values(det).forEach(a=>a.sort((u,v)=>v[1]-u[1]));
     let pct=+findKey(j,PCTK,0);if(pct>0&&pct<=1&&f.sum>50)pct*=100;
     const tRaw=findKey(j,TIMEK,0),tt=tRaw&&!isNaN(Date.parse(tRaw))?new Date(tRaw):new Date();
     const sig=JSON.stringify([res,pct]);
     if(sig!==lastSig&&!simOn){lastSig=sig;
-     state={res,esc:Number.isFinite(pct)?Math.round(pct*10)/10:state.esc,t:tt.toISOString(),prev:lastRanks};
+     state={res,esc:Number.isFinite(pct)?Math.round(pct*10)/10:state.esc,t:tt.toISOString(),prev:lastRanks,det};
      draft={res:{...res},esc:state.esc};render(state);syncInputs();
      if(!SIMAPI)try{localStorage.setItem('porra29n',JSON.stringify(state))}catch(e){}}
     $("map").textContent='Assignació de candidatures: '+Object.entries(map).map(([p,l])=>`${p} ← ${l.join(', ')}`).join(' · ');
