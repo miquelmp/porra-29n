@@ -201,7 +201,7 @@ html{scroll-behavior:smooth}
       <h2>Classificació</h2>
       <ol class="board" id="board"></ol>
       <p class="mut pwnote">Menys escons fallats = millor. Toca un nom per veure el detall.</p>
-      <p class="mut pwnote" id="pwNote" hidden><b>%</b> = probabilitat aproximada de guanyar. Simulació de Montecarlo: 2.000 finals possibles a partir del recompte actual. Un 48% vol dir que guanya en el 48% de les simulacions.</p>
+      <p class="mut pwnote" id="pwNote" hidden><b>%</b> = probabilitat aproximada de guanyar. Simulació de Montecarlo: 5.000 finals possibles a partir del recompte actual. Un 48% vol dir que guanya en el 48% de les simulacions.</p>
       <div class="btns" style="margin-top:14px"><button class="btn ghost" id="copy">Copia per al WhatsApp</button><span class="msg" id="copyMsg"></span></div>
     </section>
   </div>
@@ -302,7 +302,7 @@ function winProb(res,esc){
  const key=JSON.stringify([res,esc]);if(mcCache.has(key))return mcCache.get(key);
  const cur=K.map(k=>res[k]), tot=cur.reduce((a,b)=>a+b,0), win=Object.fromEntries(NAMES.map(n=>[n,0]));
  if(!tot)return null;
- const u=Math.max(0,1-(+esc||0)/100), N=u?2000:1, P=NAMES.map(n=>PRED[n]);
+ const u=Math.max(0,1-(+esc||0)/100), N=u?5000:1, P=NAMES.map(n=>PRED[n]);
  const sim=new Array(K.length);
  for(let t=0;t<N;t++){
   let sum=0;for(let i=0;i<K.length;i++){const v=Math.max(0,cur[i]+gauss()*u*(2+.12*cur[i]));sim[i]=v;sum+=v}
