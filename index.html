@@ -514,10 +514,10 @@ const nameKey=keys=>{for(const t of NAMEP){const k=keys.find(k=>nk(k).includes(t
 const seatVal=v=>{if(v&&typeof v==='object'){for(const [k,x] of Object.entries(v))if(/total|obten|actual|valor|value|num|^n$/.test(nk(k))&&x!=null&&typeof x!=='object')return Math.round(+x);return NaN}return Math.round(+v)};
 function findRows(o,d){
  if(d>7||!o||typeof o!=='object')return null;let best=null;
- const take=(rows)=>{rows=rows.filter(r=>r.n&&Number.isFinite(r.s)&&r.s>=0);const sum=rows.reduce((a,r)=>a+r.s,0);if(rows.length>=3&&sum<=350&&(!best||sum>best.sum))best={rows,sum}};
+ const take=(rows)=>{rows=rows.filter(r=>r.n&&r.n!=='[object Object]'&&!/^\[|,/.test(r.n)&&Number.isFinite(r.s)&&r.s>=0);const sum=rows.reduce((a,r)=>a+r.s,0);if(rows.length>=3&&sum<=350&&(!best||sum>best.sum))best={rows,sum}};
  if(Array.isArray(o)&&o.length&&o.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){
   const keys=[...new Set(o.flatMap(Object.keys))];
-  for(const sk of seatOrder(keys)){const nm=nameKey(keys.filter(k=>k!==sk&&!isSeatK(k)));if(nm)take(o.map(x=>({n:String(x[nm]??''),s:seatVal(x[sk])})))}
+  for(const sk of seatOrder(keys)){const nm=nameKey(keys.filter(k=>k!==sk&&!isSeatK(k)));if(nm)take(o.map(x=>({n:(typeof x[nm]==='string'||typeof x[nm]==='number')?String(x[nm]):'',s:seatVal(x[sk])})))}
  }else if(!Array.isArray(o)){
   const ents=Object.entries(o);
   // forma {"PP":{"escanos":120}, ...}
@@ -534,8 +534,22 @@ function findKey(o,list,d){
  for(const [k,v] of Object.entries(o))if(list.includes(nk(k))&&v!=null&&typeof v!=='object')return v;
  for(const v of Object.values(o)){const r=findKey(v,list,d+1);if(r!=null)return r}return null;
 }
+
+/* format 29N Responde: escons per circumscripció → total estatal */
+function fromCircs(j){
+ const cs=Array.isArray(j&&j.circunscripciones)?j.circunscripciones:null;if(!cs)return null;
+ const tot=new Map();let any=false;
+ for(const c of cs){const cands=Array.isArray(c&&c.candidaturas)?c.candidaturas:[];
+  for(const x of cands){if(!x||typeof x!=='object')continue;const keys=Object.keys(x);
+   const sk=seatOrder(keys)[0], nm=nameKey(keys.filter(k=>!isSeatK(k)&&(typeof x[k]==='string')));
+   if(!sk||!nm)continue;const v=seatVal(x[sk]);if(!Number.isFinite(v)||v<0)continue;any=true;
+   const n=String(x[nm]);tot.set(n,(tot.get(n)||0)+v)}}
+ if(!any)return{rows:[],sum:0,circ:true};
+ const rows=[...tot].map(([n,s])=>({n,s})),sum=rows.reduce((a,r)=>a+r.s,0);
+ return sum<=350?{rows,sum,circ:true}:null;
+}
 function partyOf(n){n=norm(n);
- if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO/.test(n))return'Sumar';if(/\bVOX\b/.test(n))return'Vox';
+ if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO|COMUNS|EN COMU\b/.test(n))return'Sumar';if(/\bVOX\b/.test(n))return'Vox';
  if(/PSOE|\bPSC\b|SOCIALISTA/.test(n))return'PSOE';if(/\bPP\b|PARTIDO POPULAR/.test(n))return'PP';
  if(/\bERC\b|ESQUERRA REPUBLICANA/.test(n))return'ERC';if(/JUNTS|JXCAT/.test(n))return'Junts';
  if(/BILDU/.test(n))return'Bildu';if(/PNV|\bEAJ\b/.test(n))return'PNV';return'Altres'}
@@ -551,8 +565,9 @@ async function poll(){
   const txt=await r.text();showRaw(txt);const j=JSON.parse(txt);fails=0;
   if(j&&j.disponible===false){setLive('wait',`Connexió OK, sense dades ${hhmm(new Date())}`)}
   else{
-   const f=findRows(j,0);
-   if(f&&!f.sum){setLive('wait',`Connexió OK, escons a 0 ${hhmm(new Date())}${partTxt(j)}`)}
+   const fc=fromCircs(j);let f;
+   if(fc)f=fc;else f=findRows(j,0);
+   if(f&&!f.sum){setLive('wait',`Connexió OK, ${f.circ?'sense escons':'escons a 0'} ${hhmm(new Date())}${partTxt(j)}`)}
    else if(!f){const late=Date.now()>T21+20*60000;setLive('wait',`Connexió OK, sense escons ${hhmm(new Date())}${partTxt(j)}${late?' · Àrbitre → Dades rebudes':''}`)}
    else{
     const res=zero(),map={};f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s)(map[p]=map[p]||[]).push(`${x.n} ${x.s}`)});
