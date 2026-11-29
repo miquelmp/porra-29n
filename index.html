@@ -254,9 +254,9 @@ html{scroll-behavior:smooth}
 
 <script>
 {
-const P=[["PP","#1d84ce"],["PSOE","#e30613"],["Vox","#5fbf2a"],["Sumar","#e8457c"],["Podemos","#8a4bb5"],["ERC","#f6a623"],["Junts","#13b5a8"],["Bildu","#a8b400"],["PNV","#0a7d3e"],["Altres","#9a98a8"]];
+const P=[["PP","#1d84ce"],["PSOE","#e30613"],["Vox","#5fbf2a"],["FA","#e8457c"],["Podemos","#8a4bb5"],["ERC","#f6a623"],["Junts","#13b5a8"],["Bildu","#a8b400"],["PNV","#0a7d3e"],["Altres","#9a98a8"]];
 const K=P.map(p=>p[0]), COL=Object.fromEntries(P);
-const ORDER=["Podemos","Sumar","ERC","Bildu","PSOE","PNV","Junts","Altres","PP","Vox"];
+const ORDER=["Podemos","FA","ERC","Bildu","PSOE","PNV","Junts","Altres","PP","Vox"];
 const PRED={
  Alex:[138,115,68,10,0,7,5,3,4,0],
  Francesc:[137,130,38,16,2,11,5,5,6,0],
@@ -275,7 +275,8 @@ const zero=()=>Object.fromEntries(K.map(k=>[k,0]));
 let saved={};
 try{saved=JSON.parse($("st").textContent)||{}}catch(e){}
 let state={res:saved.res||zero(),esc:+saved.esc||0,t:saved.t||null,prev:saved.prev||null};
-K.forEach(k=>{state.res[k]=Math.max(0,Math.round(+state.res[k]||0))});
+const mig=st=>{if(st&&st.res&&st.res.FA==null&&st.res.Sumar!=null){st.res.FA=st.res.Sumar;delete st.res.Sumar}if(st&&st.det&&st.det.Sumar){st.det.FA=st.det.Sumar;delete st.det.Sumar}return st};
+mig(state);K.forEach(k=>{state.res[k]=Math.max(0,Math.round(+state.res[k]||0))});
 let draft={res:{...state.res},esc:state.esc};
 const T21=Date.parse('2026-11-29T21:00:00+01:00');
 const openRows=new Set();
@@ -341,10 +342,10 @@ function render(view){
   view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
 
  drawHemi(res);
- {const d=view.det||{};$("desg").innerHTML=['Sumar','Altres'].filter(k=>d[k]&&d[k].length&&res[k]).map(k=>`<div><i class="dot" style="background:${COL[k]}"></i><b>${k}:</b> ${d[k].map(([n,v])=>`${esc(n)} <b>${+v}</b>`).join(' · ')}</div>`).join('')}
+ {const d=view.det||{};$("desg").innerHTML=['FA','Altres'].filter(k=>d[k]&&d[k].length&&res[k]).map(k=>`<div><i class="dot" style="background:${COL[k]}"></i><b>${k}:</b> ${d[k].map(([n,v])=>`${esc(n)} <b>${+v}</b>`).join(' · ')}</div>`).join('')}
  $("legend").innerHTML=P.map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${k} <b>${res[k]}</b></span>`).join('')+(sum<350?`<span><i class="dot" style="background:#3a3554"></i>Pendents <b>${350-sum}</b></span>`:'');
- const right=res.PP+res.Vox, left=res.PSOE+res.Sumar+res.Podemos+res.ERC;
- $("blocs").innerHTML=`<div><span class="big" style="color:${right>=176?'#41d17a':'inherit'}">${right}</span>PP + Vox ${right>=176?'· majoria absoluta':'· en falten '+(176-right)}</div><div><span class="big">${left}</span>PSOE + Sumar + Podemos + ERC</div>`;
+ const right=res.PP+res.Vox, left=res.PSOE+res.FA+res.Podemos+res.ERC;
+ $("blocs").innerHTML=`<div><span class="big" style="color:${right>=176?'#41d17a':'inherit'}">${right}</span>PP + Vox ${right>=176?'· majoria absoluta':'· en falten '+(176-right)}</div><div><span class="big">${left}</span>PSOE + FA + Podemos + ERC</div>`;
 
  const pw=live?winProb(res,view.esc):null;$("pwNote").hidden=!pw;
  const rk=ranking(res,pw), maxE=Math.max(1,...rk.map(x=>x.e));
@@ -552,7 +553,7 @@ function fromCircs(j){
  return sum<=350?{rows,sum,circ:true}:null;
 }
 function partyOf(n){n=norm(n);
- if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO|COMUNS|EN COMU\b/.test(n))return'Sumar';if(/\bVOX\b/.test(n))return'Vox';
+ if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO|COMUNS|EN COMU\b|COMPROMIS|ARA ?MES/.test(n))return'FA';if(/\bVOX\b/.test(n))return'Vox';
  if(/PSOE|\bPSC\b|SOCIALISTA/.test(n))return'PSOE';if(/\bPP\b|PARTIDO POPULAR/.test(n))return'PP';
  if(/\bERC\b|ESQUERRA REPUBLICANA/.test(n))return'ERC';if(/JUNTS|JXCAT/.test(n))return'Junts';
  if(/BILDU/.test(n))return'Bildu';if(/PNV|\bEAJ\b/.test(n))return'PNV';return'Altres'}
@@ -602,7 +603,7 @@ const checkHash=()=>{if(location.hash==='#arbitre')showRef()};
 addEventListener('hashchange',checkHash);checkHash();
 
 /* ---------- inici ---------- */
-if(!state.t&&!SIMAPI){try{const l=JSON.parse(localStorage.getItem('porra29n'));if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
+if(!state.t&&!SIMAPI){try{const l=JSON.parse(localStorage.getItem('porra29n'));mig(l);if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
 draft={res:{...state.res},esc:state.esc};
 render(state);syncInputs();poll();
 let sample=null;
@@ -610,8 +611,8 @@ async function readShot(file){
  const m=$("shotMsg");if(!sample||!file)return;
  m.textContent='Llegint la captura…';
  const prompt=`Aquesta imatge és una captura dels resultats de les eleccions generals espanyoles (Congrés, 350 escons). Llegeix els ESCONS (no vots ni percentatges) de cada partit i el percentatge escrutat.
-Retorna només JSON amb aquestes claus enteres: {"PP":0,"PSOE":0,"Vox":0,"Sumar":0,"Podemos":0,"ERC":0,"Junts":0,"Bildu":0,"PNV":0,"Altres":0,"escrutat":0}
-Regles: "Sumar" inclou Sumar o Frente Amplio o la coalició equivalent. "Bildu" = EH Bildu, "PNV" = EAJ-PNV, "Junts" = Junts per Catalunya / JxCAT, "ERC" = Esquerra Republicana. "Altres" = la suma d'escons de qualsevol altre partit (BNG, CC, UPN, SALF...). "escrutat" és el % escrutat (decimal amb punt). Si un partit no surt, posa 0. Si la imatge no és un recompte electoral, retorna {"error":"no"}.`;
+Retorna només JSON amb aquestes claus enteres: {"PP":0,"PSOE":0,"Vox":0,"FA":0,"Podemos":0,"ERC":0,"Junts":0,"Bildu":0,"PNV":0,"Altres":0,"escrutat":0}
+Regles: "FA" inclou Frente Amplio, Sumar, Compromís, Ara Més, Comuns o la coalició equivalent. "Bildu" = EH Bildu, "PNV" = EAJ-PNV, "Junts" = Junts per Catalunya / JxCAT, "ERC" = Esquerra Republicana. "Altres" = la suma d'escons de qualsevol altre partit (BNG, CC, UPN, SALF...). "escrutat" és el % escrutat (decimal amb punt). Si un partit no surt, posa 0. Si la imatge no és un recompte electoral, retorna {"error":"no"}.`;
  try{
   const v=await sample.json(prompt,{images:[file],modelTier:'default'});
   if(!v||v.error)throw{code:'bad'};
