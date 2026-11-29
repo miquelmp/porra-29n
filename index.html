@@ -422,11 +422,41 @@ const CLOSE=Date.parse('2026-11-29T20:00:00+01:00');
 function lockSim(){if(Date.now()<CLOSE)return false;const bt=$("sim");if(simOn){stopSim();render(state)}bt.disabled=true;bt.textContent='Simulació desactivada: ja compten vots de veritat';return true}
 if(!lockSim()){const lk=setInterval(()=>{if(lockSim())clearInterval(lk)},30000)}
 
+
+/* ---------- text per al WhatsApp ---------- */
+function waText(view){
+ const res=view.res, rk=ranking(res), pct=+view.esc||0, done=pct>=100;
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const nums=['','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣'];
+ const lastRk=Math.max(...rk.map(x=>x.rk));
+ const bar='🟩'.repeat(Math.round(pct/10))+'⬜'.repeat(10-Math.round(pct/10));
+ const prev=view.prev||null;
+ const tail=['comença a assajar el discurs de derrota 🎤','demana un taxi 🚕','això no ho arregla ni el vot exterior 📮','a la propera, porra de Champions ⚽','el D\'Hondt no t\'estima 💔'];
+ const lines=rk.map(x=>{
+  const ic=x.rk===1?'👑':x.rk===2?'🥈':x.rk===3?'🥉':x.rk===lastRk&&rk.length>3?'💀':nums[x.rk]||`${x.rk}.`;
+  const d=prev&&prev[x.n]?prev[x.n]-x.rk:0, mv=d>0?` ⬆️${d}`:d<0?` ⬇️${-d}`:'';
+  const extra=x.rk===lastRk&&rk.length>3?` · ${pick(tail)}`:x.rk===1?(done?' 🏆':' 🔥'):'';
+  return `${ic} *${x.n}* — ${x.e} fallats${mv}${extra}`;
+ });
+ const lead=rk.filter(x=>x.rk===1), second=rk.find(x=>x.rk>1);
+ let head=done?'🏁 *ESCRUTINI COMPLET* 🏁':`⏱️ ${pct.toLocaleString('ca',{maximumFractionDigits:1})}% escrutat`;
+ const out=[`🗳️ *PORRA 29-N* 🗳️`,head,bar,'',...lines,''];
+ if(done)out.push(lead.length>1?`🤝 Empat a dalt entre ${lead.map(x=>x.n).join(' i ')}! Glòria compartida 🍾`:`🏆 *${lead[0].n}* guanya la porra! 🍾🎉`);
+ else if(lead.length>1)out.push(`🤝 ${lead.map(x=>x.n).join(' i ')} empatats a dalt`);
+ else if(second)out.push(`😎 ${lead[0].n} treu ${second.e-lead[0].e} escons a ${second.n}`);
+ let worst={n:'',k:'',d:-1};NAMES.forEach(n=>K.forEach((k,i)=>{const d=Math.abs(PRED[n][i]-res[k]);if(d>worst.d)worst={n,k,d}}));
+ if(worst.d>0)out.push(`💩 Pífia: ${worst.n}, ${worst.d} escons fora en ${worst.k}`);
+ const exact=[];NAMES.forEach(n=>K.forEach((k,i)=>{if(PRED[n][i]===res[k]&&res[k]>0)exact.push(`${n} (${k})`)}));
+ if(exact.length)out.push(`🎯 Clavats: ${exact.slice(0,4).join(', ')}${exact.length>4?'…':''}`);
+ out.push('',`📲 ${location.protocol.startsWith('http')?location.origin+location.pathname:'https://miquelmp.github.io/porra-29n/'}`);
+ return out.join('\n');
+}
+
 /* ---------- copiar ---------- */
 $("copy").addEventListener('click',async()=>{
  const view=simOn?null:state;const res=view?view.res:null;
  if(!res||!total(res)){$("copyMsg").textContent='Encara no hi ha resultats publicats.';return}
- const rk=ranking(res);const txt=`🗳️ PORRA 29-N · ${view.esc}% escrutat\n`+rk.map(x=>`${x.rk}. ${x.n} — ${x.e} escons fallats`).join('\n');
+ const txt=waText(view);
  try{await navigator.clipboard.writeText(txt);$("copyMsg").textContent='Copiat!'}catch(e){$("copyMsg").textContent='No s\'ha pogut copiar.'}
 });
 
