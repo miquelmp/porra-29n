@@ -268,6 +268,7 @@ try{saved=JSON.parse($("st").textContent)||{}}catch(e){}
 let state={res:saved.res||zero(),esc:+saved.esc||0,t:saved.t||null,prev:saved.prev||null};
 K.forEach(k=>{state.res[k]=Math.max(0,Math.round(+state.res[k]||0))});
 let draft={res:{...state.res},esc:state.esc};
+const T21=Date.parse('2026-11-29T21:00:00+01:00');
 const openRows=new Set();
 let simTimer=null, simOn=false, lastRanks=state.prev, artifact=null;
 
@@ -300,8 +301,9 @@ function render(view){
  {const r0=ranking(res);$("miniLead").textContent=!live?'Esperant resultats':'Lidera '+r0.filter(x=>x.rk===1).map(x=>x.n).join(' i ')+' · '+r0[0].e+' fallats';}
  $("upd").textContent=view.t?new Date(view.t).toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}):'—';
  const b=$("banner");b.className='banner'+(simOn||SIMAPI?' sim':'');
+ b.hidden=!live&&!simOn&&!SIMAPI&&Date.now()>=T21;
  b.textContent=SIMAPI?`Simulacre de l'API: dades inventades servides com si fossin el directe (pas ${Math.min(simStep,SIMN)} de ${SIMN}, un cada 7 s).`:simOn?'Simulació en marxa: resultats inventats per provar la pàgina. No es publica res.':
-  !live?'Encara no hi ha dades. Els primers resultats arriben a partir de les 21:00: a la península els col·legis tanquen a les 20:00, però a les Canàries tanquen una hora més tard, i fins llavors no es pot publicar l\'escrutini.':
+  !live?'Primers resultats a les 21:00, quan tanquen els col·legis de les Canàries.':
   view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
 
  drawHemi(res);
@@ -399,6 +401,8 @@ $("sim").addEventListener('click',()=>{
  tick();simTimer=setInterval(tick,2000);
 });
 
+/* a les 21 h desapareix l'avís d'espera */
+{const ms=T21-Date.now();if(ms>0&&ms<864e5)setTimeout(()=>{if(!simOn)render(state)},ms+500)}
 /* desactiva la simulació des del tancament dels col·legis */
 const CLOSE=Date.parse('2026-11-29T20:00:00+01:00');
 function lockSim(){if(Date.now()<CLOSE)return false;const bt=$("sim");if(simOn){stopSim();render(state)}bt.disabled=true;bt.textContent='Simulació desactivada: ja compten vots de veritat';return true}
