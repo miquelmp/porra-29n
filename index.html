@@ -301,7 +301,7 @@ function render(view){
  $("upd").textContent=view.t?new Date(view.t).toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}):'—';
  const b=$("banner");b.className='banner'+(simOn||SIMAPI?' sim':'');
  b.textContent=SIMAPI?`Simulacre de l'API: dades inventades servides com si fossin el directe (pas ${Math.min(simStep,SIMN)} de ${SIMN}, un cada 7 s).`:simOn?'Simulació en marxa: resultats inventats per provar la pàgina. No es publica res.':
-  !live?'Encara no hi ha dades. Els col·legis tanquen a les 20:00 i el recompte comença a arribar a partir de llavors.':
+  !live?'Encara no hi ha dades. Els primers resultats arriben a partir de les 21:00: a la península els col·legis tanquen a les 20:00, però a les Canàries tanquen una hora més tard, i fins llavors no es pot publicar l\'escrutini.':
   view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
 
  drawHemi(res);
