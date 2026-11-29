@@ -553,7 +553,8 @@ function fromCircs(j){
  return sum<=350?{rows,sum,circ:true}:null;
 }
 function partyOf(n){n=norm(n);
- if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO|FRONT AMPLI|\bFA\b|COMUNS|EN COMU\b|COMPROMIS|ARA ?MES/.test(n))return'FA';if(/\bVOX\b/.test(n))return'Vox';
+ if(/COMPROMIS|\bUPN\b|UNION DEL PUEBLO NAVARRO/.test(n))return'Altres';
+ if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO|FRONT AMPLI|\bFA\b|COMUNS|EN COMU\b|ARA ?MES/.test(n))return'FA';if(/\bVOX\b/.test(n))return'Vox';
  if(/PSOE|\bPSC\b|SOCIALISTA/.test(n))return'PSOE';if(/\bPP\b|PARTIDO POPULAR/.test(n))return'PP';
  if(/\bERC\b|ESQUERRA REPUBLICANA/.test(n))return'ERC';if(/JUNTS|JXCAT/.test(n))return'Junts';
  if(/BILDU/.test(n))return'Bildu';if(/PNV|\bEAJ\b/.test(n))return'PNV';return'Altres'}
@@ -613,7 +614,7 @@ async function readShot(file){
  m.textContent='Llegint la captura…';
  const prompt=`Aquesta imatge és una captura dels resultats de les eleccions generals espanyoles (Congrés, 350 escons). Llegeix els ESCONS (no vots ni percentatges) de cada partit i el percentatge escrutat.
 Retorna només JSON amb aquestes claus enteres: {"PP":0,"PSOE":0,"Vox":0,"FA":0,"Podemos":0,"ERC":0,"Junts":0,"Bildu":0,"PNV":0,"Altres":0,"escrutat":0}
-Regles: "FA" inclou Frente Amplio, Sumar, Compromís, Ara Més, Comuns o la coalició equivalent. "Bildu" = EH Bildu, "PNV" = EAJ-PNV, "Junts" = Junts per Catalunya / JxCAT, "ERC" = Esquerra Republicana. "Altres" = la suma d'escons de qualsevol altre partit (BNG, CC, UPN, SALF...). "escrutat" és el % escrutat (decimal amb punt). Si un partit no surt, posa 0. Si la imatge no és un recompte electoral, retorna {"error":"no"}.`;
+Regles: "FA" inclou Frente Amplio, Sumar, Ara Més, Comuns o la coalició equivalent; Compromís i UPN-PP van a "Altres". "Bildu" = EH Bildu, "PNV" = EAJ-PNV, "Junts" = Junts per Catalunya / JxCAT, "ERC" = Esquerra Republicana. "Altres" = la suma d'escons de qualsevol altre partit (BNG, CC, UPN, SALF...). "escrutat" és el % escrutat (decimal amb punt). Si un partit no surt, posa 0. Si la imatge no és un recompte electoral, retorna {"error":"no"}.`;
  try{
   const v=await sample.json(prompt,{images:[file],modelTier:'default'});
   if(!v||v.error)throw{code:'bad'};
