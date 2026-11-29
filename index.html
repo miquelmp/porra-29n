@@ -84,6 +84,7 @@ input::-webkit-inner-spin-button{-webkit-appearance:none}
 .st button{height:44px;border-radius:10px;border:0;background:#3a3554;font-size:20px;cursor:pointer}
 .btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--ac);color:#fff;font-weight:800;cursor:pointer}
 .btn.ghost{background:var(--bg3);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sum{font-weight:800;font-variant-numeric:tabular-nums}
@@ -380,15 +381,20 @@ $("sim").addEventListener('click',()=>{
  const avg=K.map((k,i)=>NAMES.reduce((s,n)=>s+PRED[n][i],0)/NAMES.length);
  const fin=avg.map(v=>Math.max(0,v*(0.75+Math.random()*.5)+(Math.random()-.5)*6));
  const f=350/fin.reduce((a,b)=>a+b,0);let tgt=fin.map(v=>Math.round(v*f));tgt[0]+=350-tgt.reduce((a,b)=>a+b,0);
- let step=0;const N=24;
+ let step=0;const N=30;
  const tick=()=>{step++;const p=step/N;const res={};
   K.forEach((k,i)=>{const noise=(1-p)*(Math.random()-.5)*tgt[i]*.5;res[k]=Math.max(0,Math.round(tgt[i]*Math.min(1,p*1.4)+noise*Math.min(1,p*1.4)))});
   if(step>=N)K.forEach((k,i)=>res[k]=tgt[i]);
   let s=total(res);if(s>350)res.PP-=s-350;
   render({res,esc:Math.min(100,Math.round(p*1000)/10),t:new Date().toISOString()});
   if(step>=N){clearInterval(simTimer);simTimer=null}};
- tick();simTimer=setInterval(tick,900);
+ tick();simTimer=setInterval(tick,2000);
 });
+
+/* desactiva la simulació des del tancament dels col·legis */
+const CLOSE=Date.parse('2026-11-29T20:00:00+01:00');
+function lockSim(){if(Date.now()<CLOSE)return false;const bt=$("sim");if(simOn){stopSim();render(state)}bt.disabled=true;bt.textContent='Simulació desactivada: ja compten vots de veritat';return true}
+if(!lockSim()){const lk=setInterval(()=>{if(lockSim())clearInterval(lk)},30000)}
 
 /* ---------- copiar ---------- */
 $("copy").addEventListener('click',async()=>{
