@@ -104,6 +104,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 footer{font-size:13px;color:var(--mut)}
 footer a{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.liverow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.liverow .live{margin-top:0;flex:1 1 260px}
+.simbtn{flex:none}
+#refCard{position:relative}
+#refCard[hidden],.shot[hidden]{display:none}
+.refHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.refHead h2{margin-bottom:10px}
+.close{flex:none;min-height:40px;padding:0 14px;font-size:14px}
+@media(max-width:600px){.refLink:not(.tabs a){display:none}.simbtn{width:100%}.btns .close{flex:none}}
 .mini,.tabs,.det{display:none}
 .row{cursor:pointer}
 .row.open .det{display:flex}
@@ -175,7 +184,7 @@ html{scroll-behavior:smooth}
   </div>
   <div class="prog"><i id="progBar" style="width:0"></i></div>
   <div class="banner" id="banner"></div>
-  <div class="live" id="live"><i></i><span id="liveTxt">Connectant amb el directe…</span></div>
+  <div class="liverow"><div class="live" id="live"><i></i><span id="liveTxt">Connectant amb el directe…</span></div><button class="btn ghost simbtn" id="sim">Simula la nit</button></div>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -205,9 +214,9 @@ html{scroll-behavior:smooth}
     <div class="scroll"><table id="mx"></table></div>
   </section>
 
-  <section class="card" style="margin-top:34px" id="refCard"><span id="arbitre" class="anchor"></span>
-    <h2>Panell de l'àrbitre</h2>
-    <p class="mut" style="margin:-6px 0 0;font-size:15px">Copia els escons del recompte oficial i prem <b>Publica</b>: tothom qui tingui l'enllaç veurà la classificació nova.</p>
+  <section class="card" style="margin-top:34px" id="refCard" hidden><span id="arbitre" class="anchor"></span>
+    <div class="refHead"><h2>Panell de l'àrbitre</h2><button class="btn ghost close" id="refClose" aria-label="Amaga el panell de l'àrbitre">Amaga</button></div>
+    <p class="mut" style="margin:-6px 0 0;font-size:15px">Només cal si el directe falla. Si treus el directe automàtic, pots entrar els escons a mà. Ho veuràs només en aquest mòbil; per passar-ho al grup, fes servir <b>Copia per al WhatsApp</b>.</p>
     <label class="tog"><input type="checkbox" id="liveOn" checked> Directe automàtic (29N Responde)</label>
     <div class="map" id="map"></div>
     <div class="shot" id="shotBox" hidden>
@@ -219,8 +228,7 @@ html{scroll-behavior:smooth}
     <div class="st" style="max-width:320px"><label for="inEsc">% escrutat</label><div class="ctl"><button data-e="-5" aria-label="Menys">−</button><input type="number" id="inEsc" min="0" max="100" step="0.1"><button data-e="5" aria-label="Més">+</button></div></div>
     <p>Total: <span class="sum" id="sum">0</span> / 350</p>
     <div class="btns">
-      <button class="btn" id="pub">Publica els resultats</button>
-      <button class="btn ghost" id="sim">Simula la nit</button>
+      <button class="btn" id="pub">Desa els resultats</button>
       <button class="btn ghost" id="reset">Torna a zero</button>
     </div>
     <div class="msg" id="pubMsg"></div>
@@ -234,8 +242,8 @@ html{scroll-behavior:smooth}
   </details>
 </div></main>
 
-<nav class="tabs" aria-label="Seccions"><a href="#marcador"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Marcador</a><a href="#congres"><svg viewBox="0 0 24 24"><path d="M2 19a10 10 0 0 1 20 0h-4a6 6 0 0 0-12 0z"/></svg>Congrés</a><a href="#premis"><svg viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-4 4.9V15h3v3H8v-3h3v-3.1A5 5 0 0 1 7 7z"/></svg>Premis</a><a href="#arbitre"><svg viewBox="0 0 24 24"><path d="M4 17h4l10-10-4-4L4 13zm0 3h16v2H4z"/></svg>Àrbitre</a></nav>
-<footer class="band" style="padding-top:0"><div class="wrap">Dades en directe: 29N Responde, a partir del Ministeri de l'Interior. Desempat: si dos empaten en escons fallats, comparteixen posició. Pronòstics tal com els va enviar el grup.</div></footer>
+<nav class="tabs" aria-label="Seccions"><a href="#marcador"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Marcador</a><a href="#congres"><svg viewBox="0 0 24 24"><path d="M2 19a10 10 0 0 1 20 0h-4a6 6 0 0 0-12 0z"/></svg>Congrés</a><a href="#premis"><svg viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-4 4.9V15h3v3H8v-3h3v-3.1A5 5 0 0 1 7 7z"/></svg>Premis</a><a href="#arbitre" class="refLink"><svg viewBox="0 0 24 24"><path d="M4 17h4l10-10-4-4L4 13zm0 3h16v2H4z"/></svg>Àrbitre</a></nav>
+<footer class="band" style="padding-top:0"><div class="wrap">Dades en directe: 29N Responde, a partir del Ministeri de l'Interior. Desempat: si dos empaten en escons fallats, comparteixen posició. Pronòstics tal com els va enviar el grup. <a href="#arbitre" class="refLink">Panell de l'àrbitre</a></div></footer>
 
 <script>
 {
@@ -358,7 +366,7 @@ async function publish(){
  const prev=Object.fromEntries(ranking(state.res).map(x=>[x.n,x.rk]));
  const next={res:{...draft.res},esc:draft.esc,t:new Date().toISOString(),prev:total(state.res)?prev:null};
  try{localStorage.setItem('porra29n',JSON.stringify(next))}catch(e){}
- if(!artifact){state=next;lastRanks=next.prev;render(state);msg.textContent='Desat només en aquest navegador (la publicació compartida no està disponible aquí).';return}
+ if(!artifact){state=next;lastRanks=next.prev;render(state);msg.textContent='Desat en aquest mòbil. Per passar-ho al grup, fes servir Copia per al WhatsApp.';return}
  msg.textContent='Publicant…';
  try{
   let src;try{const r=await fetch('index.html',{cache:'no-store'});if(r.ok)src=await r.text()}catch(e){}
@@ -463,10 +471,19 @@ async function poll(){
     setLive('on',`En directe · comprovat a les ${hhmm(new Date())} · Font: ${SIMAPI?'simulacre':'29N Responde'}`);
    }}
  }catch(e){fails++;next=Math.min(300000,45000*2**fails);
-  setLive('',`Sense connexió amb el directe${fails>1?' (es reintenta cada pocs minuts)':''}. Fes servir el panell de l'àrbitre o una captura.`)}
+  setLive('',`Sense connexió amb el directe${fails>1?' (es reintenta cada pocs minuts)':''}. Si cal, entra els escons al panell de l'àrbitre.`)}
  liveTimer=setTimeout(poll,SIMAPI?next:next+Math.random()*4000);
 }
 $("liveOn").addEventListener('change',e=>{liveOn=e.target.checked;if(liveOn){fails=0;lastSig=''}poll()});
+
+
+/* ---------- panell de l'àrbitre, amagat ---------- */
+function showRef(){const c=$("refCard");c.hidden=false;requestAnimationFrame(()=>$("arbitre").scrollIntoView())}
+function hideRef(){$("refCard").hidden=true;try{if(location.hash==='#arbitre')history.replaceState(null,'',location.pathname+location.search)}catch(e){}window.scrollTo(0,0)}
+document.querySelectorAll('.refLink').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showRef()}));
+$("refClose").addEventListener('click',hideRef);
+const checkHash=()=>{if(location.hash==='#arbitre')showRef()};
+addEventListener('hashchange',checkHash);checkHash();
 
 /* ---------- inici ---------- */
 if(!state.t&&!SIMAPI){try{const l=JSON.parse(localStorage.getItem('porra29n'));if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
