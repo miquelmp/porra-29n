@@ -54,7 +54,8 @@ h2{font-size:32px;margin:0 0 14px}
 .rk{font-family:Anton,sans-serif;font-size:30px;text-align:center;color:var(--mut)}
 .r1 .rk{color:var(--gold)}.r2 .rk{color:#d6d6e0}.r3 .rk{color:#d98b4e}
 .nm{font-weight:700;font-size:18px;display:flex;gap:8px;align-items:center}
-.mv{font-size:13px;font-weight:700}.up{color:var(--ok)}.dn{color:var(--ac)}
+.mv{font-size:13px;font-weight:700}
+.pw{font-size:12px;font-weight:700;background:#14121c;color:var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}.lead .pw{background:var(--gold);color:#1b1608}.up{color:var(--ok)}.dn{color:var(--ac)}
 .bar{height:6px;background:#14121c;border-radius:9px;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .6s}
 .lead .bar i{background:var(--gold)}
@@ -197,7 +198,7 @@ html{scroll-behavior:smooth}
     </section>
     <section class="card" id="marcador">
       <h2>Classificació</h2>
-      <p class="mut" style="margin:-6px 0 12px;font-size:14px">Menys escons fallats = millor. Toca un nom per veure el detall.</p>
+      <p class="mut" style="margin:-6px 0 12px;font-size:14px">Menys escons fallats = millor. Toca un nom per veure el detall.<span id="pwNote" hidden> El % és la probabilitat aproximada de guanyar, simulant 2.000 finals possibles.</span></p>
       <ol class="board" id="board"></ol>
       <div class="btns" style="margin-top:14px"><button class="btn ghost" id="copy">Copia per al WhatsApp</button><span class="msg" id="copyMsg"></span></div>
     </section>
@@ -291,6 +292,31 @@ function ranking(res){
  const r=NAMES.map(n=>({n,e:errOf(n,res)})).sort((a,b)=>a.e-b.e||a.n.localeCompare(b.n));
  r.forEach((x,i)=>x.rk=i&&x.e===r[i-1].e?r[i-1].rk:i+1);return r;
 }
+
+/* ---------- probabilitat de guanyar (Montecarlo) ---------- */
+const mcCache=new Map();
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function winProb(res,esc){
+ const key=JSON.stringify([res,esc]);if(mcCache.has(key))return mcCache.get(key);
+ const cur=K.map(k=>res[k]), tot=cur.reduce((a,b)=>a+b,0), win=Object.fromEntries(NAMES.map(n=>[n,0]));
+ if(!tot)return null;
+ const u=Math.max(0,1-(+esc||0)/100), N=u?2000:1, P=NAMES.map(n=>PRED[n]);
+ const sim=new Array(K.length);
+ for(let t=0;t<N;t++){
+  let sum=0;for(let i=0;i<K.length;i++){const v=Math.max(0,cur[i]+gauss()*u*(2+.12*cur[i]));sim[i]=v;sum+=v}
+  // reparteix exactament 350 escons (resta més gran)
+  let used=0;const fl=sim.map((v,i)=>{const x=v*350/sum,f=Math.floor(x);used+=f;return{i,f,r:x-f}});
+  fl.sort((a,b)=>b.r-a.r);for(let j=0;j<350-used;j++)fl[j%fl.length].f++;
+  fl.forEach(o=>sim[o.i]=o.f);
+  let best=1e9,who=[];
+  for(let p=0;p<P.length;p++){let e=0;for(let i=0;i<K.length;i++)e+=Math.abs(P[p][i]-sim[i]);if(e<best){best=e;who=[p]}else if(e===best)who.push(p)}
+  who.forEach(p=>win[NAMES[p]]+=1/who.length);
+ }
+ const out=Object.fromEntries(NAMES.map(n=>[n,win[n]/N]));
+ if(mcCache.size>50)mcCache.clear();mcCache.set(key,out);return out;
+}
+const pctTxt=p=>p==null?'':p>=.995&&p<1?'>99%':p>0&&p<.01?'<1%':Math.round(p*100)+'%';
+
 const total=res=>K.reduce((s,k)=>s+res[k],0);
 
 /* ---------- render ---------- */
@@ -314,13 +340,14 @@ function render(view){
  $("blocs").innerHTML=`<div><span class="big" style="color:${right>=176?'#41d17a':'inherit'}">${right}</span>PP + Vox ${right>=176?'· majoria absoluta':'· en falten '+(176-right)}</div><div><span class="big">${left}</span>PSOE + Sumar + Podemos + ERC</div>`;
 
  const rk=ranking(res), maxE=Math.max(1,...rk.map(x=>x.e));
+ const pw=live?winProb(res,view.esc):null;$("pwNote").hidden=!pw;
  const before={};document.querySelectorAll('#board .row').forEach(el=>before[el.dataset.n]=el.getBoundingClientRect().top);
  $("board").innerHTML=rk.map(x=>{
   const old=lastRanks?lastRanks[x.n]:null, d=old?old-x.rk:0;
   const mv=live&&d?`<span class="mv ${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:'';
   const crown=live&&x.rk===1?`<svg class="crown" viewBox="0 0 22 16"><path d="M1 4l5 5 5-8 5 8 5-5-2 11H3z" fill="#f5c542"/></svg>`:'';
   const det=`<div class="det">${K.map((k,i)=>{const v=PRED[x.n][i],d=v-res[k];return `<span class="chip ${live&&!d?'ok':''}"><i class="dot" style="background:${COL[k]}"></i>${k} ${v}${live?` <span class="mut">${d>0?'+':''}${d}</span>`:''}</span>`}).join('')}</div>`;
-  return `<li class="row r${x.rk} ${live&&x.rk===1?'lead':''} ${openRows.has(x.n)?'open':''}" data-n="${esc(x.n)}" tabindex="0" aria-expanded="${openRows.has(x.n)}"><span class="rk">${x.rk}</span><div><div class="nm">${crown}${esc(x.n)} ${mv}</div><div class="bar"><i style="width:${live?(x.e/maxE*100).toFixed(1):0}%"></i></div></div><div class="err"><span class="big">${live?x.e:'—'}</span><small>escons fallats</small></div>${det}</li>`}).join('');
+  return `<li class="row r${x.rk} ${live&&x.rk===1?'lead':''} ${openRows.has(x.n)?'open':''}" data-n="${esc(x.n)}" tabindex="0" aria-expanded="${openRows.has(x.n)}"><span class="rk">${x.rk}</span><div><div class="nm">${crown}${esc(x.n)} ${mv}${pw?`<span class="pw" title="Probabilitat aproximada de guanyar">${pctTxt(pw[x.n])}</span>`:''}</div><div class="bar"><i style="width:${live?(x.e/maxE*100).toFixed(1):0}%"></i></div></div><div class="err"><span class="big">${live?x.e:'—'}</span><small>escons fallats</small></div>${det}</li>`}).join('');
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#board .row').forEach(el=>{const t=before[el.dataset.n];if(t==null)return;const dy=t-el.getBoundingClientRect().top;if(!dy)return;el.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})});
  if(live)lastRanks=Object.fromEntries(rk.map(x=>[x.n,x.rk]));
 
@@ -433,16 +460,17 @@ function waText(view){
  const lastRk=Math.max(...rk.map(x=>x.rk));
  const bar='🟩'.repeat(Math.round(pct/10))+'⬜'.repeat(10-Math.round(pct/10));
  const prev=view.prev||null;
+ const pwW=done?null:winProb(res,pct);
  const tail=['comença a assajar el discurs de derrota 🎤','demana un taxi 🚕','això no ho arregla ni el vot exterior 📮','a la propera, porra de Champions ⚽','el D\'Hondt no t\'estima 💔'];
  const lines=rk.map(x=>{
   const ic=x.rk===1?'👑':x.rk===2?'🥈':x.rk===3?'🥉':x.rk===lastRk&&rk.length>3?'💀':nums[x.rk]||`${x.rk}.`;
   const d=prev&&prev[x.n]?prev[x.n]-x.rk:0, mv=d>0?` ⬆️${d}`:d<0?` ⬇️${-d}`:'';
   const extra=x.rk===lastRk&&rk.length>3?` · ${pick(tail)}`:x.rk===1?(done?' 🏆':' 🔥'):'';
-  return `${ic} *${x.n}* — ${x.e} fallats${mv}${extra}`;
+  return `${ic} *${x.n}* — ${x.e} fallats${pwW?` · ${pctTxt(pwW[x.n])}`:''}${mv}${extra}`;
  });
  const lead=rk.filter(x=>x.rk===1), second=rk.find(x=>x.rk>1);
  let head=done?'🏁 *ESCRUTINI COMPLET* 🏁':`⏱️ ${pct.toLocaleString('ca',{maximumFractionDigits:1})}% escrutat`;
- const out=[`🗳️ *PORRA 29-N* 🗳️`,head,bar,'',...lines,''];
+ const out=[`🗳️ *PORRA 29-N* 🗳️`,head,bar,'',...lines,...(pwW?['_(% = probabilitat aproximada de guanyar)_']:[]),''];
  if(done)out.push(lead.length>1?`🤝 Empat a dalt entre ${lead.map(x=>x.n).join(' i ')}! Glòria compartida 🍾`:`🏆 *${lead[0].n}* guanya la porra! 🍾🎉`);
  else if(lead.length>1)out.push(`🤝 ${lead.map(x=>x.n).join(' i ')} empatats a dalt`);
  else if(second)out.push(`😎 ${lead[0].n} treu ${second.e-lead[0].e} escons a ${second.n}`);
