@@ -326,13 +326,23 @@ function render(view){
  const aw=[];
  if(live){
   const best=K.map((k,i)=>{const m=Math.min(...NAMES.map(n=>Math.abs(PRED[n][i]-res[k])));return{k,m,who:NAMES.filter(n=>Math.abs(PRED[n][i]-res[k])===m)}});
-  ["PP","PSOE","Vox"].forEach(k=>{const x=best.find(y=>y.k===k);aw.push([`Ull de falcó · ${k}`,x.who.join(', '),x.m?`a ${x.m} escons`:'ho clava!',COL[k]])});
+  ["PP","PSOE","Vox","ERC","Junts"].forEach(k=>{const x=best.find(y=>y.k===k);aw.push([`Ull de falcó · ${k}`,x.who.join(', '),x.m?`a ${x.m} escons`:'ho clava!',COL[k]])});
   let worst={n:'',k:'',d:-1};NAMES.forEach(n=>K.forEach((k,i)=>{const d=Math.abs(PRED[n][i]-res[k]);if(d>worst.d)worst={n,k,d}}));
   aw.push(['Pífia de la nit',worst.n,`${worst.d} escons fora en ${worst.k}`,'#ff5b4a']);
   const hits=NAMES.map(n=>({n,c:K.filter((k,i)=>PRED[n][i]===res[k]).length})).sort((a,b)=>b.c-a.c);
   aw.push(['Rei dels encerts exactes',hits[0].c?hits.filter(h=>h.c===hits[0].c).map(h=>h.n).join(', '):'Ningú encara',hits[0].c?`${hits[0].c} partits clavats`:'cap partit clavat','#f5c542']);
   const maj=right>=176, okMaj=NAMES.filter(n=>(PRED[n][0]+PRED[n][2]>=176)===maj);
   aw.push([maj?'Veien venir la majoria PP+Vox':'Veien que PP+Vox no arriba',okMaj.join(', ')||'Ningú',`${okMaj.length} de ${NAMES.length}`,'#13b5a8']);
+  // ERC i Junts
+  const closest=f=>{const d=NAMES.map(n=>({n,d:f(n)}));const m=Math.min(...d.map(x=>x.d));return{m,who:d.filter(x=>x.d===m).map(x=>x.n).join(', ')}};
+  const cat=res.ERC+res.Junts, tc=closest(n=>Math.abs(PRED[n][5]+PRED[n][6]-cat));
+  aw.push(['Termòmetre català',tc.who,`ERC+Junts ${cat}${tc.m?` · a ${tc.m}`:' · clavat!'}`,'#f6a623']);
+  const gap=res.ERC-res.Junts, junWin=gap<=0, saw=NAMES.filter(n=>PRED[n][6]>=PRED[n][5]);
+  if(junWin&&!saw.length)aw.push(['Duel ERC–Junts','Ningú ho va veure venir',gap?'Junts supera ERC':'ERC i Junts empaten','#13b5a8']);
+  else{const dg=closest(n=>Math.abs((PRED[n][5]-PRED[n][6])-gap));aw.push(['Duel ERC–Junts',dg.who,`diferència real ${gap>0?'+':''}${gap}${dg.m?` · a ${dg.m}`:' · clavada!'}`,'#13b5a8'])}
+  const isKey=(pp,vx,jx)=>pp+vx<176&&pp+vx+jx>=176, key=isKey(res.PP,res.Vox,res.Junts);
+  const okKey=NAMES.filter(n=>isKey(PRED[n][0],PRED[n][2],PRED[n][6])===key);
+  aw.push([key?'Junts, la clau: ho veien venir':'Junts no és la clau: ho van encertar',okKey.join(', ')||'Ningú',`${okKey.length} de ${NAMES.length}`,'#13b5a8']);
  }else{
   const pp=NAMES.map(n=>({n,v:PRED[n][0]+PRED[n][2]})).sort((a,b)=>b.v-a.v);
   aw.push(['El més de dretes',pp[0].n,`PP+Vox ${pp[0].v}`,'#1d84ce']);
@@ -341,6 +351,10 @@ function render(view){
   aw.push(['Fan número u del PSOE',ps.filter(x=>x.v===ps[0].v).map(x=>x.n).join(', '),`${ps[0].v} escons`,'#e30613']);
   const vx=NAMES.map(n=>({n,v:PRED[n][2]})).sort((a,b)=>a.v-b.v);
   aw.push(['Qui menys creu en Vox',vx[0].n,`${vx[0].v} escons`,'#5fbf2a']);
+  const ct=NAMES.map(n=>({n,v:PRED[n][5]+PRED[n][6]})).sort((a,b)=>b.v-a.v);
+  aw.push(['El més català del grup',ct.filter(x=>x.v===ct[0].v).map(x=>x.n).join(', '),`ERC+Junts ${ct[0].v}`,'#f6a623']);
+  const er=NAMES.map(n=>({n,v:PRED[n][5]})).sort((a,b)=>a.v-b.v);
+  aw.push(['Poca fe en Esquerra',er.filter(x=>x.v===er[0].v).map(x=>x.n).join(', '),`ERC ${er[0].v} escons`,'#f6a623']);
  }
  $("awards").innerHTML=aw.map(a=>`<div class="aw" style="--c:${a[3]}"><small>${esc(a[0])}</small><b>${esc(a[1])}</b><div class="mut" style="font-size:14px">${esc(a[2])}</div></div>`).join('');
 
