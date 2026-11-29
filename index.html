@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Porra 29-N</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festa d'amics davant la tele la nit electoral; competitiu, rialler, sense solemnitat.
+   IDEA: el marcador d'un plató electoral: hemicicle que s'omple + classificació que es reordena.
+   PICTURE: l'hemicicle de 350 escons pintat amb el recompte actual, amb la línia dels 176.
+   COLOUR and TYPE: nit de plató (tinta #15131f) en els dos temes, corall #ff5b4a d'accent, colors de partit; Anton + Inter.
+   LAYOUT: capçalera amb escrutini, hemicicle i classificació a dues columnes, després premis, matriu i panell de l'àrbitre. */
+:root{color-scheme:dark;--bg:#15131f;--bg2:#1f1c2d;--bg3:#2a2640;--ink:#f4f1ea;--mut:#a9a4bb;--ac:#ff5b4a;--gold:#f5c542;--ok:#41d17a;--line:#36314d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(36px,7vw,52px);margin:0}
+h2{font-size:32px;margin:0 0 14px}
+.mut{color:var(--mut)}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+.esc{display:flex;gap:22px;align-items:end;flex-wrap:wrap}
+.esc .big{font-size:clamp(34px,6vw,48px);color:var(--ac)}
+.esc small{display:block;color:var(--mut);font-size:13px}
+.prog{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;background:var(--ac);transition:width .6s}
+.banner{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--bg3);font-size:15px}
+.banner.sim{background:#3a1f2a;color:#ffc9c2}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:26px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg2);border-radius:18px;padding:clamp(16px,2.5vw,26px)}
+#hemi{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend b{font-variant-numeric:tabular-nums}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.blocs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.blocs div{background:var(--bg3);border-radius:12px;padding:10px 12px;font-size:14px}
+.blocs .big{font-size:30px;display:block}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg3);border-radius:14px;padding:10px 14px;position:relative}
+.row.lead{background:linear-gradient(90deg,#4a3a12,var(--bg3) 70%);outline:2px solid var(--gold)}
+.rk{font-family:Anton,sans-serif;font-size:30px;text-align:center;color:var(--mut)}
+.r1 .rk{color:var(--gold)}.r2 .rk{color:#d6d6e0}.r3 .rk{color:#d98b4e}
+.nm{font-weight:700;font-size:18px;display:flex;gap:8px;align-items:center}
+.mv{font-size:13px;font-weight:700}.up{color:var(--ok)}.dn{color:var(--ac)}
+.bar{height:6px;background:#14121c;border-radius:9px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .6s}
+.lead .bar i{background:var(--gold)}
+.err{text-align:right;font-variant-numeric:tabular-nums}
+.err .big{font-size:30px;display:block}
+.err small{color:var(--mut);font-size:13px;white-space:nowrap}
+.crown{width:22px;height:16px;flex:none}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.aw{background:var(--bg2);border-radius:14px;padding:12px 14px;border-left:6px solid var(--c,var(--ac))}
+.aw small{color:var(--mut);font-size:13px;display:block}
+.aw b{font-size:17px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg2);z-index:1}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td .d{display:block;font-size:12px;color:var(--mut)}
+td.best{color:var(--ok);font-weight:800}
+td.best .d{color:var(--ok)}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.st{background:var(--bg3);border-radius:12px;padding:8px 10px}
+.st label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.st .ctl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;margin-top:6px}
+button,input{font:inherit;color:inherit}
+input[type=number]{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:#14121c;text-align:center;font-size:18px;font-weight:700;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{-webkit-appearance:none}
+.st button{height:44px;border-radius:10px;border:0;background:#3a3554;font-size:20px;cursor:pointer}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--ac);color:#fff;font-weight:800;cursor:pointer}
+.btn.ghost{background:var(--bg3);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sum{font-weight:800;font-variant-numeric:tabular-nums}
+.sum.bad{color:var(--ac)}.sum.good{color:var(--ok)}
+.live{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mut)}
+.live i{width:10px;height:10px;border-radius:50%;background:#6b6680;flex:none}
+.live.on i{background:#41d17a;animation:pulse 1.6s infinite}.live.on{color:var(--ink)}
+.live.wait i{background:var(--gold)}
+@keyframes pulse{50%{opacity:.35}}
+.map{font-size:13px;color:var(--mut);margin-top:8px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--ac)}
+.shot{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--bg3);border-radius:14px;padding:12px}
+.shot .msg{margin:0;flex:1 1 220px}
+.msg{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.5em}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{font-size:13px;color:var(--mut)}
+footer a{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mini,.tabs,.det{display:none}
+.row{cursor:pointer}
+.row.open .det{display:flex}
+.det{grid-column:1/-1;flex-wrap:wrap;gap:6px;padding-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#14121c;border-radius:99px;padding:4px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.ok{color:var(--ok);font-weight:700}
+.anchor{display:block;position:relative;top:-70px}
+html{scroll-behavior:smooth}
+@media(min-width:861px){.row .det{display:none!important}.row{cursor:default}}
+@media(max-width:860px){.det{display:none}}
+@media(max-width:600px){
+ body{font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ html{scroll-padding-top:64px}
+ .band{padding:16px 12px}
+ .mini{display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(21,19,31,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+ .miniEsc{font-family:Anton,sans-serif;font-size:22px;color:var(--ac)}
+ .miniLead{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .miniLive{width:10px;height:10px;border-radius:50%;background:#6b6680;flex:none}
+ .miniLive.on{background:#41d17a;animation:pulse 1.6s infinite}
+ h1{font-size:34px}
+ h2{font-size:26px;margin-bottom:10px}
+ .top{gap:10px;padding-bottom:12px}
+ .esc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+ .esc>div{background:var(--bg2);border-radius:12px;padding:8px 10px}
+ .esc .big{font-size:28px}
+ .esc b{font-size:20px;font-family:Anton,sans-serif;font-weight:400}
+ .banner{font-size:14px;padding:9px 12px}
+ .grid{gap:14px;margin-top:14px}
+ .card{border-radius:16px;padding:14px 12px}
+ #marcador{order:-1}
+ .legend{font-size:13px;gap:4px 10px}
+ .blocs .big{font-size:24px}
+ .row{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:10px 12px}
+ .rk{font-size:26px}
+ .nm{font-size:17px}
+ .err .big{font-size:26px}
+ .awards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;gap:10px;padding-bottom:6px;margin-inline:-12px;padding-inline:12px;scrollbar-width:none}
+ .awards::-webkit-scrollbar{display:none}
+ .aw{flex:0 0 72%;scroll-snap-align:start}
+ #detall{display:none}
+ .ref{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .st{padding:8px}
+ .st .ctl{grid-template-columns:40px minmax(0,1fr) 40px}
+ .btns .btn{flex:1 1 100%}
+ .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(31,28,45,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
+ .tabs a:active{color:var(--ink)}
+ .tabs svg{width:22px;height:22px;fill:currentColor}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.miniLive.on{animation:none}}
+
+</style>
+</head>
+<body>
+<script type="application/json" id="st">{"res":null,"esc":0,"t":null,"prev":null}</script>
+
+<div class="mini" id="mini"><span class="miniEsc" id="miniEsc">0%</span><span class="miniLead" id="miniLead">Esperant les 20:00</span><span class="miniLive" id="miniLive"></span></div>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="top">
+    <div>
+      <div class="mut" style="font-weight:600">Eleccions generals · diumenge 29 de novembre</div>
+      <h1>La porra del 29-N</h1>
+    </div>
+    <div class="esc">
+      <div><small>Escrutat</small><span class="big" id="escPct">0%</span></div>
+      <div><small>Escons repartits</small><span class="big" id="escSeats">0</span></div>
+      <div><small>Última actualització</small><b id="upd">—</b></div>
+    </div>
+  </div>
+  <div class="prog"><i id="progBar" style="width:0"></i></div>
+  <div class="banner" id="banner"></div>
+  <div class="live" id="live"><i></i><span id="liveTxt">Connectant amb el directe…</span></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="grid" style="margin-top:0">
+    <section class="card" id="congres">
+      <h2>El Congrés ara mateix</h2>
+      <svg id="hemi" viewBox="0 -18 420 246" role="img" aria-label="Hemicicle de 350 escons"></svg>
+      <div class="legend" id="legend"></div>
+      <div class="blocs" id="blocs"></div>
+    </section>
+    <section class="card" id="marcador">
+      <h2>Classificació</h2>
+      <p class="mut" style="margin:-6px 0 12px;font-size:14px">Menys escons fallats = millor. Toca un nom per veure el detall.</p>
+      <ol class="board" id="board"></ol>
+      <div class="btns" style="margin-top:14px"><button class="btn ghost" id="copy">Copia per al WhatsApp</button><span class="msg" id="copyMsg"></span></div>
+    </section>
+  </div>
+
+  <section style="margin-top:34px" id="premis">
+    <h2>Premis de la nit</h2>
+    <div class="awards" id="awards"></div>
+  </section>
+
+  <section class="card" style="margin-top:34px" id="detall">
+    <h2>Pronòstic contra realitat</h2>
+    <p class="mut" style="margin:-6px 0 10px;font-size:14px">Cada casella: el pronòstic i, a sota, quants escons s'allunya. En verd, qui ho clava més en cada partit.</p>
+    <div class="scroll"><table id="mx"></table></div>
+  </section>
+
+  <section class="card" style="margin-top:34px" id="refCard"><span id="arbitre" class="anchor"></span>
+    <h2>Panell de l'àrbitre</h2>
+    <p class="mut" style="margin:-6px 0 0;font-size:15px">Copia els escons del recompte oficial i prem <b>Publica</b>: tothom qui tingui l'enllaç veurà la classificació nova.</p>
+    <label class="tog"><input type="checkbox" id="liveOn" checked> Directe automàtic (29N Responde)</label>
+    <div class="map" id="map"></div>
+    <div class="shot" id="shotBox" hidden>
+      <label class="btn" for="shot" style="display:inline-flex;align-items:center">Llegeix una captura del recompte</label>
+      <input type="file" id="shot" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
+      <span class="msg" id="shotMsg">Fes una captura de la web o l'app oficial amb els escons per partit. Claude omple els números; tu els revises i publiques.</span>
+    </div>
+    <div class="ref" id="ref"></div>
+    <div class="st" style="max-width:320px"><label for="inEsc">% escrutat</label><div class="ctl"><button data-e="-5" aria-label="Menys">−</button><input type="number" id="inEsc" min="0" max="100" step="0.1"><button data-e="5" aria-label="Més">+</button></div></div>
+    <p>Total: <span class="sum" id="sum">0</span> / 350</p>
+    <div class="btns">
+      <button class="btn" id="pub">Publica els resultats</button>
+      <button class="btn ghost" id="sim">Simula la nit</button>
+      <button class="btn ghost" id="reset">Torna a zero</button>
+    </div>
+    <div class="msg" id="pubMsg"></div>
+  </section>
+
+  <details class="card" style="margin-top:34px">
+    <summary>D'on surten les dades?</summary>
+    <p class="mut" style="font-size:15px">Directe: la pàgina consulta cada 45 segons el JSON públic de <a href="https://29nresponde.es/ca/resultados/" style="color:var(--ink)">29N Responde</a> (resultats provisionals del Ministeri de l'Interior, redistribuïts amb llicència CC BY 4.0). Només funciona si la pàgina està allotjada en una web pròpia i el servidor de dades ho permet; dins de Claude, el navegador ho bloqueja i cal fer servir el panell de l'àrbitre o una captura. Els resultats de la nit són provisionals.</p>
+    <p style="font-size:15px">Recompte oficial: web i app «29N Elecciones Generales 2026» del Ministeri de l'Interior (<a href="https://www.interior.gob.es/" style="color:var(--ink)">interior.gob.es</a>).</p>
+  </details>
+</div></main>
+
+<nav class="tabs" aria-label="Seccions"><a href="#marcador"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Marcador</a><a href="#congres"><svg viewBox="0 0 24 24"><path d="M2 19a10 10 0 0 1 20 0h-4a6 6 0 0 0-12 0z"/></svg>Congrés</a><a href="#premis"><svg viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-4 4.9V15h3v3H8v-3h3v-3.1A5 5 0 0 1 7 7z"/></svg>Premis</a><a href="#arbitre"><svg viewBox="0 0 24 24"><path d="M4 17h4l10-10-4-4L4 13zm0 3h16v2H4z"/></svg>Àrbitre</a></nav>
+<footer class="band" style="padding-top:0"><div class="wrap">Dades en directe: 29N Responde, a partir del Ministeri de l'Interior. Desempat: si dos empaten en escons fallats, comparteixen posició. Pronòstics tal com els va enviar el grup.</div></footer>
+
+<script>
+{
+const P=[["PP","#1d84ce"],["PSOE","#e30613"],["Vox","#5fbf2a"],["Sumar","#e8457c"],["Podemos","#8a4bb5"],["ERC","#f6a623"],["Junts","#13b5a8"],["Bildu","#a8b400"],["PNV","#0a7d3e"],["Altres","#9a98a8"]];
+const K=P.map(p=>p[0]), COL=Object.fromEntries(P);
+const ORDER=["Podemos","Sumar","ERC","Bildu","PSOE","PNV","Junts","Altres","PP","Vox"];
+const PRED={
+ Alex:[138,115,68,10,0,7,5,3,4,0],
+ Francesc:[137,130,38,16,2,11,5,5,6,0],
+ Victor:[131,122,59,9,0,9,5,7,4,4],
+ Sandra:[123,131,49,12,2,11,6,9,3,4],
+ Miquel:[128,118,60,12,1,9,5,7,5,5],
+ Maxim:[126,122,58,15,2,10,5,5,5,2],
+ Jim:[129,131,47,10,1,11,6,6,7,2]};
+const NAMES=Object.keys(PRED);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const zero=()=>Object.fromEntries(K.map(k=>[k,0]));
+
+let saved={};
+try{saved=JSON.parse($("st").textContent)||{}}catch(e){}
+let state={res:saved.res||zero(),esc:+saved.esc||0,t:saved.t||null,prev:saved.prev||null};
+K.forEach(k=>{state.res[k]=Math.max(0,Math.round(+state.res[k]||0))});
+let draft={res:{...state.res},esc:state.esc};
+const openRows=new Set();
+let simTimer=null, simOn=false, lastRanks=state.prev, artifact=null;
+
+/* ---------- hemicicle ---------- */
+const seats=(()=>{const rows=11,r0=.36,pts=[];const rs=[...Array(rows)].map((_,i)=>r0+(1-r0)*i/(rows-1));const tot=rs.reduce((a,b)=>a+b,0);
+ let n=rs.map(r=>Math.round(350*r/tot));n[rows-1]+=350-n.reduce((a,b)=>a+b,0);
+ rs.forEach((r,i)=>{for(let j=0;j<n[i];j++){const a=Math.PI*(1-j/(n[i]-1));pts.push({a,x:210+196*r*Math.cos(a),y:212-196*r*Math.sin(a)})}});
+ return pts.sort((p,q)=>q.a-p.a)})();
+function drawHemi(res){
+ const cols=[];ORDER.forEach(k=>{for(let i=0;i<res[k];i++)cols.push(COL[k])});
+ $("hemi").innerHTML=seats.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${cols[i]||'#3a3554'}"/>`).join('')+
+ `<line x1="210" y1="-6" x2="210" y2="226" stroke="#f4f1ea" stroke-dasharray="3 4" opacity=".55"/><text x="216" y="-6" fill="#f4f1ea" font-size="11" font-family="Inter" opacity=".8">176 majoria</text>`;
+}
+
+/* ---------- càlculs ---------- */
+const errOf=(n,res)=>K.reduce((s,k,i)=>s+Math.abs(PRED[n][i]-res[k]),0);
+function ranking(res){
+ const r=NAMES.map(n=>({n,e:errOf(n,res)})).sort((a,b)=>a.e-b.e||a.n.localeCompare(b.n));
+ r.forEach((x,i)=>x.rk=i&&x.e===r[i-1].e?r[i-1].rk:i+1);return r;
+}
+const total=res=>K.reduce((s,k)=>s+res[k],0);
+
+/* ---------- render ---------- */
+function render(view){
+ const res=view.res, sum=total(res), live=sum>0;
+ $("escPct").textContent=(+view.esc).toLocaleString('ca',{maximumFractionDigits:1})+'%';
+ $("escSeats").textContent=sum;
+ $("progBar").style.width=Math.min(100,view.esc)+'%';
+ $("miniEsc").textContent=$("escPct").textContent;
+ {const r0=ranking(res);$("miniLead").textContent=!live?'Esperant resultats':'Lidera '+r0.filter(x=>x.rk===1).map(x=>x.n).join(' i ')+' · '+r0[0].e+' fallats';}
+ $("upd").textContent=view.t?new Date(view.t).toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}):'—';
+ const b=$("banner");b.className='banner'+(simOn?' sim':'');
+ b.textContent=simOn?'Simulació en marxa: resultats inventats per provar la pàgina. No es publica res.':
+  !live?'Encara no hi ha dades. Els col·legis tanquen a les 20:00 i el recompte comença a arribar a partir de llavors.':
+  view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
+
+ drawHemi(res);
+ $("legend").innerHTML=P.map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${k} <b>${res[k]}</b></span>`).join('')+(sum<350?`<span><i class="dot" style="background:#3a3554"></i>Pendents <b>${350-sum}</b></span>`:'');
+ const right=res.PP+res.Vox, left=res.PSOE+res.Sumar+res.Podemos+res.ERC;
+ $("blocs").innerHTML=`<div><span class="big" style="color:${right>=176?'#41d17a':'inherit'}">${right}</span>PP + Vox ${right>=176?'· majoria absoluta':'· en falten '+(176-right)}</div><div><span class="big">${left}</span>PSOE + Sumar + Podemos + ERC</div>`;
+
+ const rk=ranking(res), maxE=Math.max(1,...rk.map(x=>x.e));
+ const before={};document.querySelectorAll('#board .row').forEach(el=>before[el.dataset.n]=el.getBoundingClientRect().top);
+ $("board").innerHTML=rk.map(x=>{
+  const old=lastRanks?lastRanks[x.n]:null, d=old?old-x.rk:0;
+  const mv=live&&d?`<span class="mv ${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:'';
+  const crown=live&&x.rk===1?`<svg class="crown" viewBox="0 0 22 16"><path d="M1 4l5 5 5-8 5 8 5-5-2 11H3z" fill="#f5c542"/></svg>`:'';
+  const det=`<div class="det">${K.map((k,i)=>{const v=PRED[x.n][i],d=v-res[k];return `<span class="chip ${live&&!d?'ok':''}"><i class="dot" style="background:${COL[k]}"></i>${k} ${v}${live?` <span class="mut">${d>0?'+':''}${d}</span>`:''}</span>`}).join('')}</div>`;
+  return `<li class="row r${x.rk} ${live&&x.rk===1?'lead':''} ${openRows.has(x.n)?'open':''}" data-n="${esc(x.n)}" tabindex="0" aria-expanded="${openRows.has(x.n)}"><span class="rk">${x.rk}</span><div><div class="nm">${crown}${esc(x.n)} ${mv}</div><div class="bar"><i style="width:${live?(x.e/maxE*100).toFixed(1):0}%"></i></div></div><div class="err"><span class="big">${live?x.e:'—'}</span><small>escons fallats</small></div>${det}</li>`}).join('');
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#board .row').forEach(el=>{const t=before[el.dataset.n];if(t==null)return;const dy=t-el.getBoundingClientRect().top;if(!dy)return;el.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})});
+ if(live)lastRanks=Object.fromEntries(rk.map(x=>[x.n,x.rk]));
+
+ // premis
+ const aw=[];
+ if(live){
+  const best=K.map((k,i)=>{const m=Math.min(...NAMES.map(n=>Math.abs(PRED[n][i]-res[k])));return{k,m,who:NAMES.filter(n=>Math.abs(PRED[n][i]-res[k])===m)}});
+  ["PP","PSOE","Vox"].forEach(k=>{const x=best.find(y=>y.k===k);aw.push([`Ull de falcó · ${k}`,x.who.join(', '),x.m?`a ${x.m} escons`:'ho clava!',COL[k]])});
+  let worst={n:'',k:'',d:-1};NAMES.forEach(n=>K.forEach((k,i)=>{const d=Math.abs(PRED[n][i]-res[k]);if(d>worst.d)worst={n,k,d}}));
+  aw.push(['Pífia de la nit',worst.n,`${worst.d} escons fora en ${worst.k}`,'#ff5b4a']);
+  const hits=NAMES.map(n=>({n,c:K.filter((k,i)=>PRED[n][i]===res[k]).length})).sort((a,b)=>b.c-a.c);
+  aw.push(['Rei dels encerts exactes',hits[0].c?hits.filter(h=>h.c===hits[0].c).map(h=>h.n).join(', '):'Ningú encara',hits[0].c?`${hits[0].c} partits clavats`:'cap partit clavat','#f5c542']);
+  const maj=right>=176, okMaj=NAMES.filter(n=>(PRED[n][0]+PRED[n][2]>=176)===maj);
+  aw.push([maj?'Veien venir la majoria PP+Vox':'Veien que PP+Vox no arriba',okMaj.join(', ')||'Ningú',`${okMaj.length} de ${NAMES.length}`,'#13b5a8']);
+ }else{
+  const pp=NAMES.map(n=>({n,v:PRED[n][0]+PRED[n][2]})).sort((a,b)=>b.v-a.v);
+  aw.push(['El més de dretes',pp[0].n,`PP+Vox ${pp[0].v}`,'#1d84ce']);
+  aw.push(['El més d\'esquerres',pp[pp.length-1].n,`PP+Vox només ${pp[pp.length-1].v}`,'#e30613']);
+  const ps=NAMES.map(n=>({n,v:PRED[n][1]})).sort((a,b)=>b.v-a.v);
+  aw.push(['Fan número u del PSOE',ps.filter(x=>x.v===ps[0].v).map(x=>x.n).join(', '),`${ps[0].v} escons`,'#e30613']);
+  const vx=NAMES.map(n=>({n,v:PRED[n][2]})).sort((a,b)=>a.v-b.v);
+  aw.push(['Qui menys creu en Vox',vx[0].n,`${vx[0].v} escons`,'#5fbf2a']);
+ }
+ $("awards").innerHTML=aw.map(a=>`<div class="aw" style="--c:${a[3]}"><small>${esc(a[0])}</small><b>${esc(a[1])}</b><div class="mut" style="font-size:14px">${esc(a[2])}</div></div>`).join('');
+
+ // matriu
+ const bestIdx=K.map((k,i)=>Math.min(...NAMES.map(n=>Math.abs(PRED[n][i]-res[k]))));
+ $("mx").innerHTML=`<thead><tr><th>Qui</th>${K.map(k=>`<th><i class="dot" style="background:${COL[k]};margin-right:4px"></i>${k}</th>`).join('')}<th>Total</th></tr><tr><td><b>Resultat</b></td>${K.map(k=>`<td><b>${live?res[k]:'—'}</b></td>`).join('')}<td><b>${live?sum:'—'}</b></td></tr></thead><tbody>`+
+  rk.map(x=>`<tr><td>${esc(x.n)}</td>${K.map((k,i)=>{const v=PRED[x.n][i],d=v-res[k];return `<td class="${live&&Math.abs(d)===bestIdx[i]?'best':''}">${v}${live?`<span class="d">${d>0?'+':''}${d}</span>`:''}</td>`}).join('')}<td><b>${live?x.e:'—'}</b></td></tr>`).join('')+'</tbody>';
+}
+
+const toggleRow=el=>{const n=el.dataset.n;openRows.has(n)?openRows.delete(n):openRows.add(n);el.classList.toggle('open');el.setAttribute('aria-expanded',openRows.has(n))};
+$("board").addEventListener('click',e=>{const el=e.target.closest('.row');if(el)toggleRow(el)});
+$("board").addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();toggleRow(e.target)}});
+/* ---------- panell de l'àrbitre ---------- */
+$("ref").innerHTML=P.map(([k,c])=>`<div class="st"><label for="in-${k}"><i class="dot" style="background:${c}"></i>${k}</label><div class="ctl"><button data-k="${k}" data-d="-1" aria-label="Treu un escó a ${k}">−</button><input type="number" id="in-${k}" data-k="${k}" min="0" max="350" inputmode="numeric"><button data-k="${k}" data-d="1" aria-label="Afegeix un escó a ${k}">+</button></div></div>`).join('');
+function syncInputs(){K.forEach(k=>$("in-"+k).value=draft.res[k]);$("inEsc").value=draft.esc;const s=total(draft.res),el=$("sum");el.textContent=s;el.className='sum '+(s>350?'bad':s===350?'good':'')}
+function preview(){stopSim();render({...draft,t:state.t});syncInputs()}
+$("refCard").addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.k){draft.res[t.dataset.k]=Math.max(0,Math.min(350,draft.res[t.dataset.k]+ +t.dataset.d));preview()}
+ if(t.dataset.e){draft.esc=Math.max(0,Math.min(100,Math.round((draft.esc+ +t.dataset.e)*10)/10));preview()}});
+$("refCard").addEventListener('input',e=>{const t=e.target;if(t.dataset.k){draft.res[t.dataset.k]=Math.max(0,Math.min(350,Math.round(+t.value||0)))}else if(t.id==='inEsc'){draft.esc=Math.max(0,Math.min(100,+t.value||0))}else return;stopSim();render({...draft,t:state.t});const s=total(draft.res),el=$("sum");el.textContent=s;el.className='sum '+(s>350?'bad':s===350?'good':'')});
+
+async function publish(){
+ const msg=$("pubMsg");stopSim();
+ if(total(draft.res)>350){msg.textContent='La suma passa de 350: revisa els números.';return}
+ const prev=Object.fromEntries(ranking(state.res).map(x=>[x.n,x.rk]));
+ const next={res:{...draft.res},esc:draft.esc,t:new Date().toISOString(),prev:total(state.res)?prev:null};
+ try{localStorage.setItem('porra29n',JSON.stringify(next))}catch(e){}
+ if(!artifact){state=next;lastRanks=next.prev;render(state);msg.textContent='Desat només en aquest navegador (la publicació compartida no està disponible aquí).';return}
+ msg.textContent='Publicant…';
+ try{
+  let src;try{const r=await fetch('index.html',{cache:'no-store'});if(r.ok)src=await r.text()}catch(e){}
+  if(!src||!src.includes('id="st"'))throw new Error('src');
+  const json=JSON.stringify(next).replace(/</g,'\\u003c');
+  const html=src.replace(/(<script type="application\/json" id="st">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  await artifact.publish(html);msg.textContent='Publicat! Tothom ho veurà en recarregar.';
+ }catch(e){const c=String(e&&(e.code||e.message)||'');
+  msg.textContent=/conflict/.test(c)?'Algú ha publicat alhora; torna-ho a provar.':/not_/.test(c)?'Només l\'àrbitre (qui té la pàgina) pot publicar. Ho veus en mode lectura.':'No s\'ha pogut publicar ara. S\'ha desat en aquest navegador.';
+  state=next;render(state)}
+}
+$("pub").addEventListener('click',publish);
+$("reset").addEventListener('click',()=>{draft={res:zero(),esc:0};lastRanks=null;preview()});
+
+/* ---------- simulació ---------- */
+function stopSim(){if(simTimer){clearInterval(simTimer);simTimer=null}if(simOn){simOn=false;$("sim").textContent='Simula la nit'}}
+$("sim").addEventListener('click',()=>{
+ if(simOn){stopSim();render(state);return}
+ simOn=true;$("sim").textContent='Atura la simulació';lastRanks=null;
+ const avg=K.map((k,i)=>NAMES.reduce((s,n)=>s+PRED[n][i],0)/NAMES.length);
+ const fin=avg.map(v=>Math.max(0,v*(0.75+Math.random()*.5)+(Math.random()-.5)*6));
+ const f=350/fin.reduce((a,b)=>a+b,0);let tgt=fin.map(v=>Math.round(v*f));tgt[0]+=350-tgt.reduce((a,b)=>a+b,0);
+ let step=0;const N=24;
+ const tick=()=>{step++;const p=step/N;const res={};
+  K.forEach((k,i)=>{const noise=(1-p)*(Math.random()-.5)*tgt[i]*.5;res[k]=Math.max(0,Math.round(tgt[i]*Math.min(1,p*1.4)+noise*Math.min(1,p*1.4)))});
+  if(step>=N)K.forEach((k,i)=>res[k]=tgt[i]);
+  let s=total(res);if(s>350)res.PP-=s-350;
+  render({res,esc:Math.min(100,Math.round(p*1000)/10),t:new Date().toISOString()});
+  if(step>=N){clearInterval(simTimer);simTimer=null}};
+ tick();simTimer=setInterval(tick,900);
+});
+
+/* ---------- copiar ---------- */
+$("copy").addEventListener('click',async()=>{
+ const view=simOn?null:state;const res=view?view.res:null;
+ if(!res||!total(res)){$("copyMsg").textContent='Encara no hi ha resultats publicats.';return}
+ const rk=ranking(res);const txt=`🗳️ PORRA 29-N · ${view.esc}% escrutat\n`+rk.map(x=>`${x.rk}. ${x.n} — ${x.e} escons fallats`).join('\n');
+ try{await navigator.clipboard.writeText(txt);$("copyMsg").textContent='Copiat!'}catch(e){$("copyMsg").textContent='No s\'ha pogut copiar.'}
+});
+
+
+/* ---------- directe ---------- */
+const FEED='https://datos.29nresponde.es/resultados-29n.json';
+let liveOn=true, fails=0, liveTimer=null, lastSig='';
+const nk=k=>norm(k).toLowerCase().replace(/[^a-z_]/g,'');
+function norm(x){return String(x==null?'':x).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()}
+const SEATK=['seats','escanos','escaos','diputados','electos','escons'];
+const NAMEK=['acronym','siglas','sigla','abreviatura','partido','party','nombre','name','candidatura','label','candidacy'];
+const PCTK=['counted_pct','escrutado','pct_escrutado','porcentaje_escrutado','escrutinio','escrutat','mesas_escrutadas_pct','pct_mesas_escrutadas'];
+const TIMEK=['generated_at','actualizado','updated_at','updated','timestamp','fecha'];
+function findRows(o,d){
+ if(d>6||!o||typeof o!=='object')return null;let best=null;
+ if(Array.isArray(o)&&o.length&&o.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){
+  const keys=[...new Set(o.flatMap(Object.keys))];
+  const sk=keys.find(k=>SEATK.includes(nk(k)));
+  const nm=NAMEK.map(t=>keys.find(k=>nk(k)===t)).find(Boolean);
+  if(sk&&nm){const rows=o.map(x=>({n:String(x[nm]),s:Math.round(+x[sk])})).filter(r=>Number.isFinite(r.s)&&r.s>=0);
+   const sum=rows.reduce((a,r)=>a+r.s,0);if(sum<=350)best={rows,sum}}}
+ for(const v of Object.values(o)){const c=findRows(v,d+1);if(c&&(!best||c.sum>best.sum))best=c}
+ return best;
+}
+function findKey(o,list,d){
+ if(d>3||!o||typeof o!=='object')return null;
+ for(const [k,v] of Object.entries(o))if(list.includes(nk(k))&&v!=null&&typeof v!=='object')return v;
+ for(const v of Object.values(o)){const r=findKey(v,list,d+1);if(r!=null)return r}return null;
+}
+function partyOf(n){n=norm(n);
+ if(/PODEMOS/.test(n))return'Podemos';if(/SUMAR|FRENTE AMPLIO/.test(n))return'Sumar';if(/\bVOX\b/.test(n))return'Vox';
+ if(/PSOE|\bPSC\b|SOCIALISTA/.test(n))return'PSOE';if(/\bPP\b|PARTIDO POPULAR/.test(n))return'PP';
+ if(/\bERC\b|ESQUERRA REPUBLICANA/.test(n))return'ERC';if(/JUNTS|JXCAT/.test(n))return'Junts';
+ if(/BILDU/.test(n))return'Bildu';if(/PNV|\bEAJ\b/.test(n))return'PNV';return'Altres'}
+function setLive(cls,txt){$("live").className='live '+cls;$("liveTxt").textContent=txt;$("miniLive").className='miniLive '+cls}
+const hhmm=d=>d.toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Madrid'});
+async function poll(){
+ clearTimeout(liveTimer);if(!liveOn){setLive('','Directe aturat: resultats entrats a mà.');return}
+ let next=45000;
+ try{
+  const r=await fetch(FEED,{cache:'no-store'});if(!r.ok)throw new Error('http');
+  const j=await r.json();fails=0;
+  if(j&&j.disponible===false){setLive('wait',`Connectat. Encara no hi ha resultats (comprovat a les ${hhmm(new Date())}).`)}
+  else{
+   const f=findRows(j,0);
+   if(!f||!f.sum){setLive('wait',`Connectat, però no trobo els escons al fitxer. Es manté l'últim resultat bo.`)}
+   else{
+    const res=zero(),map={};f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s)(map[p]=map[p]||[]).push(`${x.n} ${x.s}`)});
+    let pct=+findKey(j,PCTK,0);if(pct>0&&pct<=1&&f.sum>50)pct*=100;
+    const tRaw=findKey(j,TIMEK,0),tt=tRaw&&!isNaN(Date.parse(tRaw))?new Date(tRaw):new Date();
+    const sig=JSON.stringify([res,pct]);
+    if(sig!==lastSig&&!simOn){lastSig=sig;
+     state={res,esc:Number.isFinite(pct)?Math.round(pct*10)/10:state.esc,t:tt.toISOString(),prev:lastRanks};
+     draft={res:{...res},esc:state.esc};render(state);syncInputs();
+     try{localStorage.setItem('porra29n',JSON.stringify(state))}catch(e){}}
+    $("map").textContent='Assignació de candidatures: '+Object.entries(map).map(([p,l])=>`${p} ← ${l.join(', ')}`).join(' · ');
+    setLive('on',`En directe · comprovat a les ${hhmm(new Date())} · Font: 29N Responde`);
+   }}
+ }catch(e){fails++;next=Math.min(300000,45000*2**fails);
+  setLive('',`Sense connexió amb el directe${fails>1?' (es reintenta cada pocs minuts)':''}. Fes servir el panell de l'àrbitre o una captura.`)}
+ liveTimer=setTimeout(poll,next+Math.random()*4000);
+}
+$("liveOn").addEventListener('change',e=>{liveOn=e.target.checked;if(liveOn){fails=0;lastSig=''}poll()});
+
+/* ---------- inici ---------- */
+if(!state.t){try{const l=JSON.parse(localStorage.getItem('porra29n'));if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
+draft={res:{...state.res},esc:state.esc};
+render(state);syncInputs();poll();
+let sample=null;
+async function readShot(file){
+ const m=$("shotMsg");if(!sample||!file)return;
+ m.textContent='Llegint la captura…';
+ const prompt=`Aquesta imatge és una captura dels resultats de les eleccions generals espanyoles (Congrés, 350 escons). Llegeix els ESCONS (no vots ni percentatges) de cada partit i el percentatge escrutat.
+Retorna només JSON amb aquestes claus enteres: {"PP":0,"PSOE":0,"Vox":0,"Sumar":0,"Podemos":0,"ERC":0,"Junts":0,"Bildu":0,"PNV":0,"Altres":0,"escrutat":0}
+Regles: "Sumar" inclou Sumar o Frente Amplio o la coalició equivalent. "Bildu" = EH Bildu, "PNV" = EAJ-PNV, "Junts" = Junts per Catalunya / JxCAT, "ERC" = Esquerra Republicana. "Altres" = la suma d'escons de qualsevol altre partit (BNG, CC, UPN, SALF...). "escrutat" és el % escrutat (decimal amb punt). Si un partit no surt, posa 0. Si la imatge no és un recompte electoral, retorna {"error":"no"}.`;
+ try{
+  const v=await sample.json(prompt,{images:[file],modelTier:'default'});
+  if(!v||v.error)throw{code:'bad'};
+  K.forEach(k=>{const n=Math.round(+v[k]);draft.res[k]=Number.isFinite(n)?Math.max(0,Math.min(350,n)):0});
+  const e=+v.escrutat;if(Number.isFinite(e))draft.esc=Math.max(0,Math.min(100,Math.round(e*10)/10));
+  preview();const s=total(draft.res);
+  m.textContent=`Llegit: ${s} escons${s!==350&&draft.esc>=100?' (no sumen 350, revisa-ho)':''}. Comprova els números i prem Publica.`;
+ }catch(err){const c=err&&err.code;m.textContent=c==='bad'?'No he trobat un recompte d\'escons en aquesta imatge.':c==='rate_limited'?'Massa peticions; espera un moment i torna-ho a provar.':c==='not_granted'?'Cal acceptar el permís per llegir imatges.':'No s\'ha pogut llegir la captura. Entra els números a mà.'}
+ $("shot").value='';
+}
+$("shot").addEventListener('change',e=>readShot(e.target.files[0]));
+let tries=0;const hook=()=>{if(window.claude&&window.claude.use){window.claude.use("artifact").then(a=>{artifact=a}).catch(()=>{});window.claude.use("sample").then(async s=>{if(!s)return;try{const l=await s.limits();if(!l||!l.images)return}catch(e){return}sample=s;$("shotBox").hidden=false}).catch(()=>{})}else if(++tries<20)setTimeout(hook,500)};hook();
+}
+</script>
+</body>
+</html>
