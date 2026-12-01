@@ -57,6 +57,25 @@ h2{font-size:32px;margin:0 0 14px}
 .mv{font-size:13px;font-weight:700}
 .rawbox{margin:8px 0;background:var(--bg3);border-radius:12px;padding:4px 12px 12px}.rawbox pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:320px;overflow:auto;background:#14121c;padding:10px;border-radius:8px}
 .desg{margin-top:8px;font-size:13px;color:var(--mut);display:grid;gap:4px}.desg b{color:var(--ink)}.desg .dot{margin-right:6px;vertical-align:-1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
+.kpi{background:var(--bg2);border-radius:14px;padding:12px 14px}.kpi small{display:block;color:var(--mut);font-size:13px}.kpi b{font-family:Anton,sans-serif;font-weight:400;font-size:28px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}.kpi span{font-size:13px}
+.ancard{margin-top:14px}.ancard h3{font-family:Anton,sans-serif;font-weight:400;font-size:24px;margin:0 0 10px;letter-spacing:.01em}
+.anleg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:10px}.anleg span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px}.hatch{background:repeating-linear-gradient(45deg,#6b6680 0 3px,#3a3554 3px 6px)}
+.anrows{display:grid;gap:14px}.anrow .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.anrow .hd b{font-size:15px}
+.anrow .dl{font-size:13px;text-align:right;white-space:nowrap}.up2{color:var(--ok)}.dn2{color:var(--ac)}
+.bl{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 6px;align-items:center;font-size:12px;color:var(--mut)}
+.bl .tr{display:flex;align-items:center;gap:6px;min-width:0}.bl .br{height:12px;flex:none;border-radius:0 4px 4px 0}.bl .v{white-space:nowrap;font-size:12px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;color:var(--ink)}
+.chipS{margin-left:auto;white-space:nowrap;background:#14121c;border-radius:99px;padding:2px 8px;font-size:12px;color:var(--ink)}
+.ansel{width:100%;min-height:44px;margin:6px 0 12px;border-radius:10px;border:1px solid var(--line);background:#14121c;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.annote{font-size:13px;margin:12px 0 0}.ansrc{font-size:13px;margin:-6px 0 10px}
+.tline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tline .nm2{overflow-wrap:anywhere}.tline .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tline .bar2{grid-column:1/-1;height:6px;background:#14121c;border-radius:9px;overflow:hidden}.tline .bar2 i{display:block;height:100%;border-radius:9px}
+.podi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:14px}
+.pd{background:var(--bg3);border-radius:14px 14px 4px 4px;text-align:center;padding:10px 6px}.pd b{display:block;font-size:16px}.pd .big{font-size:30px;display:block}
+.pd.p1{background:linear-gradient(180deg,#4a3a12,var(--bg3));outline:2px solid var(--gold);padding-top:22px}.pd.p1 .big{color:var(--gold)}
+.mini2{font-size:14px;display:grid;gap:6px}.mini2 div{display:flex;justify-content:space-between;gap:10px}.mini2 span:last-child{text-align:right}
 .pwnote{font-size:13px;margin:10px 2px 0}.pwnote[hidden]{display:none}
 .pw{font-size:12px;font-weight:700;background:#14121c;color:var(--ink);border-radius:99px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}.lead .pw{background:var(--gold);color:#1b1608}.up{color:var(--ok)}.dn{color:var(--ac)}
 .bar{height:6px;background:#14121c;border-radius:9px;margin-top:6px;overflow:hidden}
@@ -161,11 +180,12 @@ html{scroll-behavior:smooth}
  .st{padding:8px}
  .st .ctl{grid-template-columns:40px minmax(0,1fr) 40px}
  .btns .btn{flex:1 1 100%}
- .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(31,28,45,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(31,28,45,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
  .tabs a:active{color:var(--ink)}
  .tabs svg{width:22px;height:22px;fill:currentColor}
 }
+@media(max-width:420px){.tabs a{font-size:11px;letter-spacing:-.01em}.tabs svg{width:20px;height:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.miniLive.on{animation:none}}
 
 </style>
@@ -209,6 +229,33 @@ html{scroll-behavior:smooth}
     </section>
   </div>
 
+  <section style="margin-top:34px" id="analisi">
+    <h2>Anàlisi de la jornada</h2>
+    <p class="mut ansrc" id="anSrc">Carregant les dades…</p>
+    <div class="kpis" id="anKpi"></div>
+
+    <div class="card ancard">
+      <h3>Què ha canviat respecte del 2023</h3>
+      <div class="anleg"><span><i class="sw hatch"></i>2023</span><span><i class="sw" style="background:var(--ac)"></i>2026</span></div>
+      <div id="anChg" class="anrows"></div>
+      <p class="mut annote">Comparació sense vot exterior en tots dos anys (recompte provisional del 2023). FA es compara amb Sumar 2023, que també incloïa Podemos i Compromís. Altres inclou UPN, BNG, CC i, el 2026, Compromís.</p>
+    </div>
+
+    <div class="card ancard">
+      <h3>Explorador territorial</h3>
+      <label class="mut" for="anSel" style="font-size:14px">Tria un territori</label>
+      <select id="anSel" class="ansel"></select>
+      <div id="anTerr"></div>
+    </div>
+
+    <div class="card ancard">
+      <h3>Balanç de la porra</h3>
+      <div id="anPorra"></div>
+    </div>
+
+    <div class="btns" style="margin-top:14px"><button class="btn ghost" id="dl">Descarrega les dades (JSON)</button><span class="msg" id="dlMsg"></span></div>
+  </section>
+
   <section style="margin-top:34px" id="premis">
     <h2>Premis de la nit</h2>
     <div class="awards" id="awards"></div>
@@ -249,7 +296,7 @@ html{scroll-behavior:smooth}
   </details>
 </div></main>
 
-<nav class="tabs" aria-label="Seccions"><a href="#marcador"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Marcador</a><a href="#congres"><svg viewBox="0 0 24 24"><path d="M2 19a10 10 0 0 1 20 0h-4a6 6 0 0 0-12 0z"/></svg>Congrés</a><a href="#premis"><svg viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-4 4.9V15h3v3H8v-3h3v-3.1A5 5 0 0 1 7 7z"/></svg>Premis</a><a href="#arbitre" class="refLink"><svg viewBox="0 0 24 24"><path d="M4 17h4l10-10-4-4L4 13zm0 3h16v2H4z"/></svg>Àrbitre</a></nav>
+<nav class="tabs" aria-label="Seccions"><a href="#marcador"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>Marcador</a><a href="#congres"><svg viewBox="0 0 24 24"><path d="M2 19a10 10 0 0 1 20 0h-4a6 6 0 0 0-12 0z"/></svg>Congrés</a><a href="#premis"><svg viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-4 4.9V15h3v3H8v-3h3v-3.1A5 5 0 0 1 7 7z"/></svg>Premis</a><a href="#analisi"><svg viewBox="0 0 24 24"><path d="M3 20h18v2H3zM4 16l5-6 4 3 6-8 1.6 1.2-7.2 9.6-4-3-3.9 4.6z"/></svg>Anàlisi</a><a href="#arbitre" class="refLink"><svg viewBox="0 0 24 24"><path d="M4 17h4l10-10-4-4L4 13zm0 3h16v2H4z"/></svg>Àrbitre</a></nav>
 <footer class="band" style="padding-top:0"><div class="wrap">Dades en directe: 29N Responde, a partir del Ministeri de l'Interior. Desempat: si dos empaten en escons fallats, comparteixen posició. Pronòstics tal com els va enviar el grup. <a href="#arbitre" class="refLink">Panell de l'àrbitre</a></div></footer>
 
 <script>
@@ -333,13 +380,13 @@ function render(view){
  $("escSeats").textContent=sum;
  $("progBar").style.width=Math.min(100,view.esc)+'%';
  $("miniEsc").textContent=$("escPct").textContent;
- {const r0=ranking(res);$("miniLead").textContent=!live?'Esperant resultats':'Lidera '+r0.filter(x=>x.rk===1).map(x=>x.n).join(' i ')+' · '+r0[0].e+' fallats';}
+ {const r0=ranking(res);$("miniLead").textContent=!live?'Esperant resultats':(CLOSED&&!SIMAPI?'Guanya ':'Lidera ')+r0.filter(x=>x.rk===1).map(x=>x.n).join(' i ')+' · '+r0[0].e+' fallats';}
  $("upd").textContent=view.t?new Date(view.t).toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}):'—';
  const b=$("banner");b.className='banner'+(simOn||SIMAPI?' sim':'');
  b.hidden=!live&&!simOn&&!SIMAPI&&Date.now()>=T21;
  b.textContent=SIMAPI?`Simulacre de l'API: dades inventades servides com si fossin el directe (pas ${Math.min(simStep,SIMN)} de ${SIMN}, un cada 7 s).`:simOn?'Simulació en marxa: resultats inventats per provar la pàgina. No es publica res.':
   !live?'Primers resultats a les 21:00, quan tanquen els col·legis de les Canàries.':
-  view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
+  CLOSED?'Porra tancada: resultat de la nit electoral, sense el vot exterior.':view.esc>=100?'Escrutini complet. Tenim guanyador!':'Recompte provisional: la classificació pot girar fins al final.';
 
  drawHemi(res);
  {const d=view.det||{};$("desg").innerHTML=['FA','Altres'].filter(k=>d[k]&&d[k].length&&res[k]).map(k=>`<div><i class="dot" style="background:${COL[k]}"></i><b>${k}:</b> ${d[k].map(([n,v])=>`${esc(n)} <b>${+v}</b>`).join(' · ')}</div>`).join('')}
@@ -347,7 +394,7 @@ function render(view){
  const right=res.PP+res.Vox, left=res.PSOE+res.FA+res.Podemos+res.ERC;
  $("blocs").innerHTML=`<div><span class="big" style="color:${right>=176?'#41d17a':'inherit'}">${right}</span>PP + Vox ${right>=176?'· majoria absoluta':'· en falten '+(176-right)}</div><div><span class="big">${left}</span>PSOE + FA + Podemos + ERC</div>`;
 
- const pw=live?winProb(res,view.esc):null;$("pwNote").hidden=!pw;
+ const pw=live&&!(CLOSED&&!SIMAPI&&!simOn)?winProb(res,view.esc):null;$("pwNote").hidden=!pw;
  const rk=ranking(res,pw), maxE=Math.max(1,...rk.map(x=>x.e));
  const before={};document.querySelectorAll('#board .row').forEach(el=>before[el.dataset.n]=el.getBoundingClientRect().top);
  $("board").innerHTML=rk.map(x=>{
@@ -393,6 +440,7 @@ function render(view){
   const er=NAMES.map(n=>({n,v:PRED[n][5]})).sort((a,b)=>a.v-b.v);
   aw.push(['Poca fe en Esquerra',er.filter(x=>x.v===er[0].v).map(x=>x.n).join(', '),`ERC ${er[0].v} escons`,'#f6a623']);
  }
+ if(AN)renderPorra();
  $("awards").innerHTML=aw.map(a=>`<div class="aw" style="--c:${a[3]}"><small>${esc(a[0])}</small><b>${esc(a[1])}</b><div class="mut" style="font-size:14px">${esc(a[2])}</div></div>`).join('');
 
  // matriu
@@ -462,7 +510,7 @@ if(!lockSim()){const lk=setInterval(()=>{if(lockSim())clearInterval(lk)},30000)}
 
 /* ---------- text per al WhatsApp ---------- */
 function waText(view){
- const res=view.res, pct=+view.esc||0, done=pct>=100, pwW=done?null:winProb(res,pct), rk=ranking(res,pwW);
+ const res=view.res, pct=+view.esc||0, done=pct>=100||(CLOSED&&!SIMAPI), pwW=done?null:winProb(res,pct), rk=ranking(res,pwW);
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  const nums=['','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣'];
  const lastRk=Math.max(...rk.map(x=>x.rk));
@@ -476,7 +524,7 @@ function waText(view){
   return `${ic} *${x.n}* — ${x.e} fallats${pwW?` · ${pctTxt(pwW[x.n])}`:''}${mv}${extra}`;
  });
  const lead=rk.filter(x=>x.rk===1), second=rk.find(x=>x.rk>1);
- let head=done?'🏁 *ESCRUTINI COMPLET* 🏁':`⏱️ ${pct.toLocaleString('ca',{maximumFractionDigits:1})}% escrutat`;
+ let head=CLOSED&&!SIMAPI?'🏁 *PORRA TANCADA* 🏁':done?'🏁 *ESCRUTINI COMPLET* 🏁':`⏱️ ${pct.toLocaleString('ca',{maximumFractionDigits:1})}% escrutat`;
  const out=[`🗳️ *PORRA 29-N* 🗳️`,head,bar,'',...lines,...(pwW?['_(% = probabilitat de guanyar · simulació de Montecarlo)_']:[]),''];
  if(done)out.push(lead.length>1?`🤝 Empat a dalt entre ${lead.map(x=>x.n).join(' i ')}! Glòria compartida 🍾`:`🏆 *${lead[0].n}* guanya la porra! 🍾🎉`);
  else if(lead.length>1)out.push(`🤝 ${lead.map(x=>x.n).join(' i ')} empatats a dalt`);
@@ -500,6 +548,7 @@ $("copy").addEventListener('click',async()=>{
 
 /* ---------- directe ---------- */
 const FEED='https://datos.29nresponde.es/resultados-29n.json';
+const CLOSED=true;
 const SIMAPI=(()=>{try{return new URLSearchParams(location.search).has('simulacre')}catch(e){return false}})();
 const SIMN=10;let simStep=0;
 const feedUrl=()=>SIMAPI?`simulacre/${Math.min(SIMN,++simStep)}.json`:FEED;
@@ -567,7 +616,7 @@ async function poll(){
  let next=SIMAPI?7000:45000;
  try{
   const r=await fetch(feedUrl(),{cache:'no-store'});if(!r.ok)throw new Error('http');
-  const txt=await r.text();showRaw(txt);const j=JSON.parse(txt);fails=0;
+  const txt=await r.text();showRaw(txt);const j=JSON.parse(txt);fails=0;lastTxt=txt;if(!snapOK)renderAn(j,'directe');
   if(j&&j.disponible===false){setLive('wait',`Connexió OK, sense dades ${hhmm(new Date())}`)}
   else{
    const fc=fromCircs(j);let f;
@@ -603,6 +652,95 @@ document.querySelectorAll('.refLink').forEach(a=>a.addEventListener('click',e=>{
 $("refClose").addEventListener('click',hideRef);
 const checkHash=()=>{if(location.hash==='#arbitre')showRef()};
 addEventListener('hashchange',checkHash);checkHash();
+
+
+/* ---------- anàlisi post-electoral ---------- */
+var lastTxt='', snapOK=false;
+const Y23={valid:24482534,blank:199392,nul:261078,part:70.40,
+ v:{PP:8091840,PSOE:7760970,Vox:3033744,FA:3014006,Podemos:0,ERC:462883,Junts:392634,Bildu:333362,PNV:275782,Altres:917921},
+ s:{PP:136,PSOE:122,Vox:33,FA:31,Podemos:0,ERC:7,Junts:7,Bildu:6,PNV:5,Altres:3}};
+const CCAA=[["Andalusia",["ALMERIA","CADIZ","CORDOBA","GRANADA","HUELVA","JAEN","MALAGA","SEVILLA"]],["Aragó",["HUESCA","TERUEL","ZARAGOZA"]],["Astúries",["ASTURIAS"]],["Illes Balears",["ILLES BALEARS","BALEARS","BALEARES"]],["Canàries",["LAS PALMAS","SANTA CRUZ DE TENERIFE"]],["Cantàbria",["CANTABRIA"]],["Castella i Lleó",["AVILA","BURGOS","LEON","PALENCIA","SALAMANCA","SEGOVIA","SORIA","VALLADOLID","ZAMORA"]],["Castella-la Manxa",["ALBACETE","CIUDAD REAL","CUENCA","GUADALAJARA","TOLEDO"]],["Catalunya",["BARCELONA","GIRONA","LLEIDA","TARRAGONA"]],["País Valencià",["ALICANTE","ALACANT","CASTELLON","CASTELLO","VALENCIA"]],["Extremadura",["BADAJOZ","CACERES"]],["Galícia",["A CORUNA","LUGO","OURENSE","PONTEVEDRA"]],["Madrid",["MADRID"]],["Múrcia",["MURCIA"]],["Navarra",["NAVARRA"]],["País Basc",["ARABA","ALAVA","BIZKAIA","GIPUZKOA"]],["La Rioja",["LA RIOJA","RIOJA"]],["Ceuta",["CEUTA"]],["Melilla",["MELILLA"]]];
+const ccaaOf=n=>{const parts=norm(n).split('/').map(x=>x.trim());for(const [c,ks] of CCAA)if(parts.some(p=>ks.includes(p)))return c;return 'Altres'};
+const fmt=v=>Math.round(v).toLocaleString('ca-ES'), pc=v=>(v).toLocaleString('ca-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+const sg=(d,f)=>(d>0?'+':d<0?'−':'±')+f(Math.abs(d));
+const candName=x=>{for(const k of ['siglas','nombre','candidatura','partido','denominacion'])if(typeof x[k]==='string'&&x[k])return x[k];const k=nameKey(Object.keys(x).filter(k=>!isSeatK(k)&&typeof x[k]==='string'));return k?x[k]:''};
+const candSeats=x=>{const k=seatOrder(Object.keys(x))[0];const v=k?seatVal(x[k]):0;return Number.isFinite(v)?v:0};
+const candVotes=x=>{for(const k of Object.keys(x))if(/^votos?$|^votes$|^vots$/.test(nk(k)))return +x[k]||0;return 0};
+const canonN=n=>norm(n).replace(/[º°ª.]/g,'').split(/[^A-Z0-9]+/).filter(Boolean).sort().join(' ');
+var AN=null;
+function analyse(j){
+ const cs=Array.isArray(j&&j.circunscripciones)?j.circunscripciones.filter(c=>c&&typeof c==='object'):[];
+ if(!cs.length)return null;
+ return cs.map(c=>({n:String(c.nombre||''),cc:ccaaOf(c.nombre||''),esc:+c.escanos||0,cen:+c.censo||0,vot:+c.votantes||0,bl:+c.blancos||0,nu:+c.nulos||0,
+  cand:(Array.isArray(c.candidaturas)?c.candidaturas:[]).filter(x=>x&&typeof x==='object').map(x=>({n:candName(x),v:candVotes(x),s:candSeats(x)})).filter(x=>x.n)}));
+}
+function agg(list){
+ const t={cen:0,vot:0,bl:0,nu:0,esc:0},m=new Map();
+ for(const c of list){t.cen+=c.cen;t.vot+=c.vot;t.bl+=c.bl;t.nu+=c.nu;t.esc+=c.esc;
+  for(const x of c.cand){const k=canonN(x.n);const o=m.get(k)||{n:x.n,v:0,s:0};o.v+=x.v;o.s+=x.s;m.set(k,o)}}
+ t.valid=t.vot-t.nu;t.rows=[...m.values()].sort((a,b)=>b.v-a.v||b.s-a.s);return t;
+}
+function renderAn(j,src){
+ const d=analyse(j);if(!d){$("anSrc").textContent='Aquestes dades no porten resultats per circumscripció.';return}
+ AN=d;const T=agg(d);
+ const when=j.actualizado&&!isNaN(Date.parse(j.actualizado))?new Date(j.actualizado).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}):'';
+ $("anSrc").textContent=`Dades: ${src==='copia'?'còpia desada al repositori':'29N Responde (en directe)'}${when?' · actualitzades '+when:''}${Number.isFinite(+j.escrutado)?' · '+(+j.escrutado).toLocaleString('ca-ES',{maximumFractionDigits:2})+'% escrutat':''}. Sense vot exterior.`;
+ // 1. resum
+ const part=T.cen?T.vot/T.cen*100:0;
+ $("anKpi").innerHTML=[
+  ['Participació',pc(part)+'%',`${sg(part-Y23.part,v=>pc(v))} punts vs 2023`,part>=Y23.part],
+  ['Votants',fmt(T.vot),`de ${fmt(T.cen)} censats`,null],
+  ['Vots en blanc',fmt(T.bl),`${sg(T.bl-Y23.blank,fmt)} vs 2023`,null],
+  ['Vots nuls',fmt(T.nu),`${sg(T.nu-Y23.nul,fmt)} vs 2023`,null]
+ ].map(([a,b,c,up])=>`<div class="kpi"><small>${a}</small><b>${b}</b><span class="${up===true?'up2':up===false?'dn2':'mut'}">${c}</span></div>`).join('');
+ // 2. canvis vs 2023
+ const G={},S={};K.forEach(k=>{G[k]=0;S[k]=0});
+ for(const r of T.rows){const p=partyOf(r.n);G[p]+=r.v;S[p]+=r.s}
+ const mx=Math.max(...K.map(k=>Math.max(G[k],Y23.v[k])),1);
+ $("anChg").innerHTML=K.filter(k=>G[k]||Y23.v[k]).sort((a,b)=>G[b]-G[a]).map(k=>{
+  const p6=T.valid?G[k]/T.valid*100:0,p3=Y23.v[k]/Y23.valid*100,dp=p6-p3,ds=S[k]-Y23.s[k];
+  return `<div class="anrow"><div class="hd"><b><i class="dot" style="background:${COL[k]};margin-right:6px"></i>${k}</b><span class="dl"><span class="${dp>=0?'up2':'dn2'}">${sg(dp,pc)} punts</span> · <span class="${ds>0?'up2':ds<0?'dn2':'mut'}">${ds?sg(ds,v=>v)+(Math.abs(ds)===1?' escó':' escons'):'= escons'}</span></span></div>
+  <div class="bl"><span>2023</span><div class="tr"><div class="br hatch" style="width:${Y23.v[k]/mx*38}%"></div><span class="v" style="color:var(--mut)">${fmt(Y23.v[k])} · ${pc(p3)}%</span><span class="chipS">${Y23.s[k]}</span></div>
+  <span>2026</span><div class="tr"><div class="br" style="width:${G[k]/mx*38}%;background:${COL[k]}"></div><span class="v">${fmt(G[k])} · ${pc(p6)}%</span><span class="chipS">${S[k]}</span></div></div></div>`}).join('');
+ // 3. explorador
+ const sel=$("anSel"),prev=sel.value;
+ const ccs=[...new Set(d.map(c=>c.cc))].sort((a,b)=>a.localeCompare(b,'ca'));
+ sel.innerHTML=`<option value="all">Tot l'Estat</option><optgroup label="Comunitats">${ccs.map(c=>`<option value="c:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup><optgroup label="Circumscripcions">${d.map(c=>c.n).sort((a,b)=>a.localeCompare(b,'ca')).map(n=>`<option value="p:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`;
+ if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+ renderTerr();
+ // 7. porra
+ renderPorra();
+}
+function renderTerr(){
+ if(!AN)return;const v=$("anSel").value||'all';
+ const list=v==='all'?AN:v.startsWith('c:')?AN.filter(c=>c.cc===v.slice(2)):AN.filter(c=>c.n===v.slice(2));
+ const T=agg(list);if(!list.length){$("anTerr").textContent='';return}
+ const top=T.rows.filter(r=>r.v>0).slice(0,10),rest=T.rows.slice(10).reduce((a,r)=>a+r.v,0),mx=Math.max(1,...top.map(r=>r.v));
+ const part=T.cen?T.vot/T.cen*100:0;
+ $("anTerr").innerHTML=`<div class="mini2" style="margin-bottom:8px"><div><span class="mut">Escons en joc</span><span><b>${T.esc}</b></span></div><div><span class="mut">Participació</span><span><b>${pc(part)}%</b> · ${fmt(T.vot)} votants</span></div></div>`+
+  top.map(r=>{const p=partyOf(r.n);return `<div class="tline"><span class="nm2"><i class="dot" style="background:${COL[p]};margin-right:6px"></i>${esc(r.n)}</span><span class="num">${fmt(r.v)} · ${pc(T.valid?r.v/T.valid*100:0)}%${r.s?` · <b>${r.s}</b> esc.`:''}</span><div class="bar2"><i style="width:${r.v/mx*100}%;background:${COL[p]}"></i></div></div>`}).join('')+
+  (rest?`<div class="tline"><span class="nm2 mut">Resta de candidatures</span><span class="num mut">${fmt(rest)}</span></div>`:'');
+}
+function renderPorra(){
+ const res=state.res;if(!total(res)){$("anPorra").textContent='Encara no hi ha resultat.';return}
+ const rk=ranking(res),top=[rk[1],rk[0],rk[2]].filter(Boolean);
+ const pod=`<div class="podi">${top.map(x=>`<div class="pd p${x.rk}"><span class="big">${x.rk}</span><b>${esc(x.n)}</b><span class="mut" style="font-size:13px">${x.e} fallats</span></div>`).join('')}</div>`;
+ const avg=K.map((k,i)=>NAMES.reduce((a,n)=>a+PRED[n][i],0)/NAMES.length);
+ const mae=K.map((k,i)=>NAMES.reduce((a,n)=>a+Math.abs(PRED[n][i]-res[k]),0)/NAMES.length);
+ const hard=K.map((k,i)=>({k,m:mae[i]})).sort((a,b)=>b.m-a.m);
+ const crowd=Math.round(K.reduce((a,k,i)=>a+Math.abs(avg[i]-res[k]),0));
+ const crowdPos=1+rk.filter(x=>x.e<crowd).length;
+ const best=K.map((k,i)=>{const ds=NAMES.map(n=>Math.abs(PRED[n][i]-res[k]));const m=Math.min(...ds);return `<div><span><i class="dot" style="background:${COL[k]};margin-right:6px"></i>${k} <span class="mut">(${res[k]})</span></span><span>${NAMES.filter((n,j)=>ds[j]===m).map(esc).join(', ')} <span class="mut">${m?'a '+m:'clavat'}</span></span></div>`}).join('');
+ $("anPorra").innerHTML=pod+`<div class="mini2" style="margin-bottom:12px">
+  <div><span class="mut">Partit més difícil d'endevinar</span><span><b>${hard[0].k}</b> · error mitjà ${pc(hard[0].m)}</span></div>
+  <div><span class="mut">Partit més fàcil</span><span><b>${hard[hard.length-1].k}</b> · error mitjà ${pc(hard[hard.length-1].m)}</span></div>
+  <div><span class="mut">La mitjana del grup</span><span>${crowd} fallats · hauria quedat ${crowdPos}a</span></div></div>
+  <div class="mut" style="font-size:13px;margin-bottom:6px">Qui s'hi va acostar més en cada partit</div><div class="mini2">${best}</div>`;
+}
+$("anSel").addEventListener('change',renderTerr);
+$("dl").addEventListener('click',()=>{if(!lastTxt){$("dlMsg").textContent='Encara no s\'han rebut dades.';return}
+ try{const u=URL.createObjectURL(new Blob([lastTxt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='resultats-29n.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$("dlMsg").textContent='Descarregat.'}catch(e){$("dlMsg").textContent='No s\'ha pogut descarregar.'}});
+if(!SIMAPI)fetch('dades/resultats-29n.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.circunscripciones)){snapOK=true;renderAn(j,'copia')}}).catch(()=>{});
 
 /* ---------- inici ---------- */
 if(!state.t&&!SIMAPI){try{const l=JSON.parse(localStorage.getItem('porra29n'));mig(l);if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
