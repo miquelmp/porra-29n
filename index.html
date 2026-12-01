@@ -770,7 +770,7 @@ function podFx(base,rk){
 function tightHTML(res,base){
  const T=tightSeats();if(!T.length)return{sum:'',det:''};
  const flip=(list)=>{const r={...res};list.forEach(m=>{r[m.gw]--;r[m.gr]++});return ranking(r)};
- const rows=T.slice(0,8).map(m=>{const same=m.gw===m.gr;const fx=same?'mateix grup a la porra':podFx(base,flip([m]));
+ const rows=T.filter(m=>m.gw!==m.gr).map(m=>({m,fx:podFx(base,flip([m]))})).filter(o=>o.fx!=='el podi no canvia').map(({m,fx})=>{
   return `<div class="tline"><span class="nm2"><b>${esc(m.circ)}</b> · ${esc(m.r)} li prendria l'escó a ${esc(m.w)}</span><span class="num"><b>${fmt(m.need)}</b> vots</span><span class="mut" style="grid-column:1/-1;font-size:13px">${fx}</span></div>`}).join('');
  // combinacions de fins a 3 escons entre els 20 més ajustats
  const C=T.slice(0,20).filter(m=>m.gw!==m.gr);let win=null,pod=null;
@@ -792,8 +792,8 @@ function tightHTML(res,base){
  if(win)parts.push(`Perquè guanyés ${esc(win.rk.find(x=>x.rk===1).n)} en lloc de ${L} haurien calgut <b>${fmt(win.v)} vots</b> repartits en ${win.combo.length} circumscripcions.`);
  if(pod)parts.push(`El podi hauria canviat amb <b>${fmt(pod.v)} vots</b> en ${pod.combo.length===1?'una circumscripció':pod.combo.length+' circumscripcions'}.`);
  const sumH=parts.length?`<div class="tightsum"><b class="ts-h">Va anar de poc</b><p>${parts.join(' ')}</p></div>`:'';
- return {sum:sumH,det:`<div class="mut" style="font-size:13px;margin:18px 0 6px">Escons decidits per pocs vots</div>
-  <p class="mut annote" style="margin:0 0 6px">Vots que li haurien calgut a la candidatura següent per endur-se l'últim escó de la circumscripció, i què hauria passat a la porra.</p>${rows}
+ return {sum:sumH,det:`<div class="mut" style="font-size:13px;margin:18px 0 6px">Escons que haurien canviat el podi</div>
+  <p class="mut annote" style="margin:0 0 6px">Últims escons de cada circumscripció que, canviant de mans, haurien canviat el podi de la porra, i els vots que hi faltaven.</p>${rows||'<p class="mut" style="font-size:14px">Cap escó sol hauria canviat el podi.</p>'}
   <div class="awards" style="margin-top:12px">${sum}</div>`};
 }
 function renderPorra(){
