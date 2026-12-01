@@ -746,6 +746,45 @@ function renderTerr(){
   top.map(r=>{const p=partyOf(r.n);return `<div class="tline"><span class="nm2"><i class="dot" style="background:${COL[p]};margin-right:6px"></i>${esc(r.n)}</span><span class="num">${fmt(r.v)} · ${pc(T.valid?r.v/T.valid*100:0)}%${r.s?` · <b>${r.s}</b> esc.`:''}</span><div class="bar2"><i style="width:${r.v/mx*100}%;background:${COL[p]}"></i></div></div>`}).join('')+
   (rest?`<div class="tline"><span class="nm2 mut">Resta de candidatures</span><span class="num mut">${fmt(rest)}</span></div>`:'');
 }
+/* escons decidits per pocs vots (D'Hondt amb barrera del 3%) */
+function tightSeats(){
+ if(!AN)return[];const out=[];
+ for(const c of AN){const valid=c.vot-c.nu,thr=.03*valid,S=c.esc;
+  const cs=c.cand.filter(x=>x.v>=thr&&x.v>0);if(!S||cs.length<2)continue;
+  const q=[];cs.forEach((x,i)=>{for(let k=1;k<=S;k++)q.push([x.v/k,i])});q.sort((a,b)=>b[0]-a[0]);
+  const won=cs.map(()=>0);q.slice(0,S).forEach(([,i])=>won[i]++);
+  const [ql,wi]=q[S-1];let best=null;
+  cs.forEach((x,i)=>{if(i===wi)return;const need=Math.floor(ql*(won[i]+1)-x.v)+1;if(!best||need<best.need)best={need,i}});
+  if(best)out.push({circ:c.n,need:best.need,w:cs[wi].n,r:cs[best.i].n,gw:partyOf(cs[wi].n),gr:partyOf(cs[best.i].n)});
+ }
+ return out.sort((a,b)=>a.need-b.need);
+}
+function podFx(base,rk){
+ const L=a=>a.filter(x=>x.rk===1).map(x=>x.n);const lb=L(base),la=L(rk);
+ if(la.join()!==lb.join())return la.length>1?`<b>empat a dalt</b>: ${la.map(esc).join(' i ')}`:`<b>guanyaria ${esc(la[0])}</b>`;
+ const t=a=>a.filter(x=>x.rk<=3).map(x=>x.rk+x.n).join();
+ if(t(rk)!==t(base))return `canviaria el podi: ${rk.filter(x=>x.rk<=3).map(x=>`${({1:'1r',2:'2n',3:'3r'})[x.rk]||x.rk+'è'} ${esc(x.n)}`).join(' · ')}`;
+ return 'el podi no canvia';
+}
+function tightHTML(res,base){
+ const T=tightSeats();if(!T.length)return'';
+ const flip=(list)=>{const r={...res};list.forEach(m=>{r[m.gw]--;r[m.gr]++});return ranking(r)};
+ const rows=T.slice(0,8).map(m=>{const same=m.gw===m.gr;const fx=same?'mateix grup a la porra':podFx(base,flip([m]));
+  return `<div class="tline"><span class="nm2"><b>${esc(m.circ)}</b> · ${esc(m.r)} li prendria l'escó a ${esc(m.w)}</span><span class="num"><b>${fmt(m.need)}</b> vots</span><span class="mut" style="grid-column:1/-1;font-size:13px">${fx}</span></div>`}).join('');
+ // combinacions de fins a 3 escons entre els 20 més ajustats
+ const C=T.slice(0,20).filter(m=>m.gw!==m.gr);let win=null,pod=null;
+ const top3=a=>a.filter(x=>x.rk<=3).map(x=>x.n).sort().join(),b3=top3(base),bl=base.filter(x=>x.rk===1).map(x=>x.n).join();
+ const test=(combo)=>{const rk=flip(combo),v=combo.reduce((a,m)=>a+m.need,0),lead=rk.filter(x=>x.rk===1);
+  if(lead.length===1&&lead[0].n!==bl&&(!win||v<win.v))win={v,combo,rk};
+  if(top3(rk)!==b3&&(!pod||v<pod.v))pod={v,combo,rk}};
+ for(let i=0;i<C.length;i++){test([C[i]]);for(let j=i+1;j<C.length;j++){test([C[i],C[j]]);for(let k=j+1;k<C.length;k++)test([C[i],C[j],C[k]])}}
+ const desc=o=>o.combo.map(m=>`${esc(m.circ)} (${fmt(m.need)})`).join(' + ');
+ const sum=[win?`<div class="aw" style="--c:var(--gold)"><small>Perquè guanyés un altre</small><b>${esc(win.rk.find(x=>x.rk===1).n)} guanyaria amb ${fmt(win.v)} vots ben repartits</b><div class="mut" style="font-size:13px">${desc(win)}</div></div>`:'',
+  pod?`<div class="aw" style="--c:#13b5a8"><small>Perquè canviés el podi</small><b>${fmt(pod.v)} vots</b><div class="mut" style="font-size:13px">${desc(pod)} → ${pod.rk.filter(x=>x.rk<=3).map(x=>`${({1:'1r',2:'2n',3:'3r'})[x.rk]||x.rk+'è'} ${esc(x.n)}`).join(' · ')}</div></div>`:''].join('');
+ return `<div class="mut" style="font-size:13px;margin:18px 0 6px">Escons decidits per pocs vots</div>
+  <p class="mut annote" style="margin:0 0 6px">Vots que li haurien calgut a la candidatura següent per endur-se l'últim escó de la circumscripció, i què hauria passat a la porra.</p>${rows}
+  <div class="awards" style="margin-top:12px">${sum}</div>`;
+}
 function renderPorra(){
  const res=state.res;if(!total(res)){$("anPorra").textContent='Encara no hi ha resultat.';return}
  const rk=ranking(res),top=[rk[1],rk[0],rk[2]].filter(Boolean);
@@ -761,9 +800,8 @@ function renderPorra(){
  $("anPorra").innerHTML=pod+`<div class="mini2" style="margin-bottom:12px">
   <div><span class="mut">Partit més difícil d'endevinar</span><span><b>${hard[0].k}</b> · error mitjà ${pc(hard[0].m)}</span></div>
   <div><span class="mut">Partit més fàcil</span><span><b>${hard[hard.length-1].k}</b> · error mitjà ${pc(hard[hard.length-1].m)}</span></div>
-  <div><span class="mut">Error mitjà per participant</span><span><b>${pc(rk.reduce((a,x)=>a+x.e,0)/rk.length)}</b> fallats</span></div>
-  <div><span class="mut">Pronòstic mitjà del grup<br><small>mitjana de cada partit</small></span><span>${crowd} fallats · seria ${({1:'1r',2:'2n',3:'3r',4:'4t'})[crowdPos]||crowdPos+'è'}</span></div></div>
-  <div class="mut" style="font-size:13px;margin-bottom:6px">Qui s'hi va acostar més en cada partit</div><div class="mini2">${best}</div>`;
+  <div><span class="mut">Error mitjà per participant</span><span><b>${pc(rk.reduce((a,x)=>a+x.e,0)/rk.length)}</b> fallats</span></div></div>
+  <div class="mut" style="font-size:13px;margin-bottom:6px">Qui s'hi va acostar més en cada partit</div><div class="mini2">${best}</div>`+tightHTML(res,rk);
 }
 $("anSel").addEventListener('change',()=>{renderTerr();drawMap()});
 /* ---- mapa de quadrícula ---- */
