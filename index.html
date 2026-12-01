@@ -57,6 +57,23 @@ h2{font-size:32px;margin:0 0 14px}
 .mv{font-size:13px;font-weight:700}
 .rawbox{margin:8px 0;background:var(--bg3);border-radius:12px;padding:4px 12px 12px}.rawbox pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:320px;overflow:auto;background:#14121c;padding:10px;border-radius:8px}
 .desg{margin-top:8px;font-size:13px;color:var(--mut);display:grid;gap:4px}.desg b{color:var(--ink)}.desg .dot{margin-right:6px;vertical-align:-1px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip2{flex:none;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#14121c;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip2[aria-pressed=true]{background:var(--ink);color:#15131f;border-color:var(--ink)}
+.tmap{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:600px;margin:4px auto 0}
+.tile{aspect-ratio:1;border:0;border-radius:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-size:clamp(9px,2.6vw,12px);font-weight:800;line-height:1.05;padding:0;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);transition:transform .15s}
+.tile small{font-size:clamp(8px,2.2vw,10px);font-weight:600;opacity:.95}
+.tile.sel{outline:3px solid var(--gold);outline-offset:1px;z-index:1;transform:scale(1.08)}
+.tile:focus-visible{outline:3px solid var(--gold)}
+.mapleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:10px;justify-content:center}.mapleg span{display:inline-flex;align-items:center;gap:5px}
+.grad{display:inline-block;width:120px;height:10px;border-radius:5px}
+.anrow{cursor:pointer;border-radius:10px;padding:4px;margin:-4px}.anrow:hover{background:#ffffff08}
+.podi2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:26px auto 16px;max-width:460px}
+.pcol{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:24px;color:#15131f;position:relative}
+.av svg{position:absolute;top:-18px;width:30px;height:22px}
+.pcol b{font-size:16px}.pcol .mut{font-size:13px}
+.step{width:100%;border-radius:10px 10px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-family:Anton,sans-serif;font-size:34px;color:#15131f}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
 .kpi{background:var(--bg2);border-radius:14px;padding:12px 14px}.kpi small{display:block;color:var(--mut);font-size:13px}.kpi b{font-family:Anton,sans-serif;font-weight:400;font-size:28px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}.kpi span{font-size:13px}
 .ancard{margin-top:14px}.ancard h3{font-family:Anton,sans-serif;font-weight:400;font-size:24px;margin:0 0 10px;letter-spacing:.01em}
@@ -234,19 +251,26 @@ html{scroll-behavior:smooth}
     <p class="mut ansrc" id="anSrc">Carregant les dades…</p>
     <div class="kpis" id="anKpi"></div>
 
+    <div class="card ancard" id="mapCard">
+      <h3>Mapa de resultats</h3>
+      <div class="chips" id="mapChips" role="group" aria-label="Què pinta el mapa"></div>
+      <div class="tmap" id="tmap" role="group" aria-label="Mapa de les 52 circumscripcions"></div>
+      <div class="mapleg" id="mapLeg"></div>
+      <p class="mut annote" style="margin-top:6px">Cada quadrat és una circumscripció, a la seva posició aproximada. Toca'n una per veure'n el detall.</p>
+      <label class="mut" for="anSel" style="font-size:14px;display:block;margin-top:14px">Territori</label>
+      <select id="anSel" class="ansel"></select>
+      <div id="anTerr"></div>
+    </div>
+
     <div class="card ancard">
       <h3>Què ha canviat respecte del 2023</h3>
+      <p class="mut annote" style="margin:-4px 0 10px">Toca un partit per veure'l al mapa.</p>
       <div class="anleg"><span><i class="sw hatch"></i>2023</span><span><i class="sw" style="background:var(--ac)"></i>2026</span></div>
       <div id="anChg" class="anrows"></div>
       <p class="mut annote">Comparació sense vot exterior en tots dos anys (recompte provisional del 2023). FA es compara amb Sumar 2023, que també incloïa Podemos i Compromís. Altres inclou UPN, BNG, CC i, el 2026, Compromís.</p>
     </div>
 
-    <div class="card ancard">
-      <h3>Explorador territorial</h3>
-      <label class="mut" for="anSel" style="font-size:14px">Tria un territori</label>
-      <select id="anSel" class="ansel"></select>
-      <div id="anTerr"></div>
-    </div>
+
 
     <div class="card ancard">
       <h3>Balanç de la porra</h3>
@@ -699,7 +723,7 @@ function renderAn(j,src){
  const mx=Math.max(...K.map(k=>Math.max(G[k],Y23.v[k])),1);
  $("anChg").innerHTML=K.filter(k=>G[k]||Y23.v[k]).sort((a,b)=>G[b]-G[a]).map(k=>{
   const p6=T.valid?G[k]/T.valid*100:0,p3=Y23.v[k]/Y23.valid*100,dp=p6-p3,ds=S[k]-Y23.s[k];
-  return `<div class="anrow"><div class="hd"><b><i class="dot" style="background:${COL[k]};margin-right:6px"></i>${k}</b><span class="dl"><span class="${dp>=0?'up2':'dn2'}">${sg(dp,pc)} punts</span> · <span class="${ds>0?'up2':ds<0?'dn2':'mut'}">${ds?sg(ds,v=>v)+(Math.abs(ds)===1?' escó':' escons'):'= escons'}</span></span></div>
+  return `<div class="anrow" data-k="${k}" role="button" tabindex="0"><div class="hd"><b><i class="dot" style="background:${COL[k]};margin-right:6px"></i>${k}</b><span class="dl"><span class="${dp>=0?'up2':'dn2'}">${sg(dp,pc)} punts</span> · <span class="${ds>0?'up2':ds<0?'dn2':'mut'}">${ds?sg(ds,v=>v)+(Math.abs(ds)===1?' escó':' escons'):'= escons'}</span></span></div>
   <div class="bl"><span>2023</span><div class="tr"><div class="br hatch" style="width:${Y23.v[k]/mx*38}%"></div><span class="v" style="color:var(--mut)">${fmt(Y23.v[k])} · ${pc(p3)}%</span><span class="chipS">${Y23.s[k]}</span></div>
   <span>2026</span><div class="tr"><div class="br" style="width:${G[k]/mx*38}%;background:${COL[k]}"></div><span class="v">${fmt(G[k])} · ${pc(p6)}%</span><span class="chipS">${S[k]}</span></div></div></div>`}).join('');
  // 3. explorador
@@ -707,7 +731,7 @@ function renderAn(j,src){
  const ccs=[...new Set(d.map(c=>c.cc))].sort((a,b)=>a.localeCompare(b,'ca'));
  sel.innerHTML=`<option value="all">Tot l'Estat</option><optgroup label="Comunitats">${ccs.map(c=>`<option value="c:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup><optgroup label="Circumscripcions">${d.map(c=>c.n).sort((a,b)=>a.localeCompare(b,'ca')).map(n=>`<option value="p:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`;
  if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
- renderTerr();
+ renderTerr();drawMap();
  // 7. porra
  renderPorra();
 }
@@ -715,6 +739,7 @@ function renderTerr(){
  if(!AN)return;const v=$("anSel").value||'all';
  const list=v==='all'?AN:v.startsWith('c:')?AN.filter(c=>c.cc===v.slice(2)):AN.filter(c=>c.n===v.slice(2));
  const T=agg(list);if(!list.length){$("anTerr").textContent='';return}
+ if(v==='all'){const m=new Map();for(const r of T.rows){const p=partyOf(r.n);const k=p==='Altres'?'~'+canonN(r.n):p;const o=m.get(k)||{n:p==='Altres'?r.n:p,v:0,s:0};o.v+=r.v;o.s+=r.s;m.set(k,o)}T.rows=[...m.values()].sort((a,b)=>b.v-a.v||b.s-a.s)}
  const top=T.rows.filter(r=>r.v>0).slice(0,10),rest=T.rows.slice(10).reduce((a,r)=>a+r.v,0),mx=Math.max(1,...top.map(r=>r.v));
  const part=T.cen?T.vot/T.cen*100:0;
  $("anTerr").innerHTML=`<div class="mini2" style="margin-bottom:8px"><div><span class="mut">Escons en joc</span><span><b>${T.esc}</b></span></div><div><span class="mut">Participació</span><span><b>${pc(part)}%</b> · ${fmt(T.vot)} votants</span></div></div>`+
@@ -724,7 +749,9 @@ function renderTerr(){
 function renderPorra(){
  const res=state.res;if(!total(res)){$("anPorra").textContent='Encara no hi ha resultat.';return}
  const rk=ranking(res),top=[rk[1],rk[0],rk[2]].filter(Boolean);
- const pod=`<div class="podi">${top.map(x=>`<div class="pd p${x.rk}"><span class="big">${x.rk}</span><b>${esc(x.n)}</b><span class="mut" style="font-size:13px">${x.e} fallats</span></div>`).join('')}</div>`;
+ const MED={1:['#f5c542',118],2:['#cfd2dc',88],3:['#d98b4e',64]};
+ const crown='<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 4l5 5 5-8 5 8 5-5-2 11H3z" fill="#f5c542"/></svg>';
+ const pod=`<div class="podi2">${top.map(x=>{const [c,h]=MED[Math.min(x.rk,3)];return `<div class="pcol"><div class="av" style="background:${c}">${x.rk===1?crown:''}${esc(x.n.slice(0,1))}</div><b>${esc(x.n)}</b><span class="mut">${x.e} fallats</span><div class="step" style="height:${h}px;background:${c}">${x.rk}</div></div>`}).join('')}</div>`;
  const avg=K.map((k,i)=>NAMES.reduce((a,n)=>a+PRED[n][i],0)/NAMES.length);
  const mae=K.map((k,i)=>NAMES.reduce((a,n)=>a+Math.abs(PRED[n][i]-res[k]),0)/NAMES.length);
  const hard=K.map((k,i)=>({k,m:mae[i]})).sort((a,b)=>b.m-a.m);
@@ -734,10 +761,47 @@ function renderPorra(){
  $("anPorra").innerHTML=pod+`<div class="mini2" style="margin-bottom:12px">
   <div><span class="mut">Partit més difícil d'endevinar</span><span><b>${hard[0].k}</b> · error mitjà ${pc(hard[0].m)}</span></div>
   <div><span class="mut">Partit més fàcil</span><span><b>${hard[hard.length-1].k}</b> · error mitjà ${pc(hard[hard.length-1].m)}</span></div>
-  <div><span class="mut">La mitjana del grup</span><span>${crowd} fallats · hauria quedat ${crowdPos}a</span></div></div>
+  <div><span class="mut">Error mitjà per participant</span><span><b>${pc(rk.reduce((a,x)=>a+x.e,0)/rk.length)}</b> fallats</span></div>
+  <div><span class="mut">Pronòstic mitjà del grup<br><small>mitjana de cada partit</small></span><span>${crowd} fallats · seria ${({1:'1r',2:'2n',3:'3r',4:'4t'})[crowdPos]||crowdPos+'è'}</span></div></div>
   <div class="mut" style="font-size:13px;margin-bottom:6px">Qui s'hi va acostar més en cada partit</div><div class="mini2">${best}</div>`;
 }
-$("anSel").addEventListener('change',renderTerr);
+$("anSel").addEventListener('change',()=>{renderTerr();drawMap()});
+/* ---- mapa de quadrícula ---- */
+const TILE={"A CORUNA":[0,0],"LUGO":[1,0],"ASTURIAS":[2,0],"CANTABRIA":[3,0],"BIZKAIA":[4,0],"GIPUZKOA":[5,0],"NAVARRA":[6,0],"HUESCA":[7,0],"LLEIDA":[8,0],"GIRONA":[9,0],
+"PONTEVEDRA":[0,1],"OURENSE":[1,1],"LEON":[2,1],"PALENCIA":[3,1],"BURGOS":[4,1],"ARABA":[5,1],"LA RIOJA":[6,1],"ZARAGOZA":[7,1],"TARRAGONA":[8,1],"BARCELONA":[9,1],
+"ZAMORA":[1,2],"VALLADOLID":[2,2],"SEGOVIA":[3,2],"SORIA":[4,2],"TERUEL":[6,2],"CASTELLON":[7,2],
+"SALAMANCA":[1,3],"AVILA":[2,3],"MADRID":[3,3],"GUADALAJARA":[4,3],"CUENCA":[5,3],"VALENCIA":[6,3],"ILLES BALEARS":[8,3],
+"CACERES":[1,4],"TOLEDO":[2,4],"CIUDAD REAL":[3,4],"ALBACETE":[4,4],"ALICANTE":[6,4],
+"BADAJOZ":[1,5],"CORDOBA":[2,5],"JAEN":[3,5],"MURCIA":[5,5],
+"HUELVA":[1,6],"SEVILLA":[2,6],"MALAGA":[3,6],"GRANADA":[4,6],"ALMERIA":[5,6],
+"CADIZ":[2,7],"CEUTA":[3,8],"MELILLA":[4,8],"SANTA CRUZ DE TENERIFE":[0,8],"LAS PALMAS":[1,8]};
+const ABOV={"VALLADOLID":"VLL","SANTA CRUZ DE TENERIFE":"TFE","LAS PALMAS":"LPA","ILLES BALEARS":"BAL","A CORUNA":"ACO","HUELVA":"HLV","BARCELONA":"BCN"};
+const tkey=n=>norm(n).split('/')[0].trim();
+const abbr=n=>{const k=tkey(n);return ABOV[k]||k.replace(/^(A|LA|LAS|EL) /,'').replace(/[^A-Z]/g,'').slice(0,3)};
+let mapMode='win';
+function provStats(c){const G={};K.forEach(k=>G[k]=0);let tot=0,top=null;for(const x of c.cand){const p=partyOf(x.n);G[p]+=x.v;tot+=x.v;if(!top||x.v>top.v)top=x}
+ const valid=c.vot-c.nu;return{G,valid:valid>0?valid:tot,top,win:top?partyOf(top.n):'Altres'}}
+function drawMap(){
+ if(!AN)return;const sel=$("anSel").value||'';
+ const chips=[['win','Guanyador']].concat(K.filter(k=>k!=='Podemos'||1).map(k=>[k,k]));
+ $("mapChips").innerHTML=chips.map(([v,l])=>`<button class="chip2" type="button" data-m="${v}" aria-pressed="${mapMode===v}">${v==='win'?'':`<i class="dot" style="background:${COL[v]}"></i>`}${l}</button>`).join('');
+ const st=AN.map(c=>({c,s:provStats(c)}));
+ const shares=mapMode==='win'?[]:st.map(o=>o.s.valid?o.s.G[mapMode]/o.s.valid:0);
+ const mx=Math.max(0.0001,...shares);
+ $("tmap").innerHTML=st.map((o,i)=>{const pos=TILE[tkey(o.c.n)];if(!pos)return'';
+  let bg,sub;
+  if(mapMode==='win'){bg=COL[o.s.win];sub=o.c.esc+''}
+  else{const sh=shares[i];const a=sh<=0?0:.15+.85*(sh/mx);bg=sh<=0?'#2a2640':`color-mix(in srgb, ${COL[mapMode]} ${Math.round(a*100)}%, #1f1c2d)`;sub=sh>0?Math.round(sh*100)+'%':'–'}
+  const on=sel==='p:'+o.c.n;
+  return `<button class="tile${on?' sel':''}" type="button" data-p="${esc(o.c.n)}" style="grid-column:${pos[0]+1};grid-row:${pos[1]+1};background:${bg}" aria-label="${esc(o.c.n)}" aria-pressed="${on}">${esc(abbr(o.c.n))}<small>${sub}</small></button>`}).join('');
+ if(mapMode==='win'){const cnt={};st.forEach(o=>cnt[o.s.win]=(cnt[o.s.win]||0)+1);
+  $("mapLeg").innerHTML=`<span>Partit més votat · número = escons en joc</span>`+Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span><i class="dot" style="background:${COL[k]}"></i>${k} ${n}</span>`).join('');}
+ else $("mapLeg").innerHTML=`<span>% de vot de ${mapMode}</span><span>0%</span><i class="grad" style="background:linear-gradient(90deg,#2a2640,${COL[mapMode]})"></i><span>${Math.round(mx*100)}%</span>`;
+}
+$("mapChips").addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mapMode=b.dataset.m;drawMap()});
+$("tmap").addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v='p:'+b.dataset.p;const s=$("anSel");s.value=s.value===v?'all':v;renderTerr();drawMap()});
+$("anChg").addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.k){e.preventDefault();e.target.click()}});
+$("anChg").addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(!r)return;mapMode=r.dataset.k;drawMap();$("mapCard").scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 $("dl").addEventListener('click',()=>{if(!lastTxt){$("dlMsg").textContent='Encara no s\'han rebut dades.';return}
  try{const u=URL.createObjectURL(new Blob([lastTxt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='resultats-29n.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$("dlMsg").textContent='Descarregat.'}catch(e){$("dlMsg").textContent='No s\'ha pogut descarregar.'}});
 function freezeFrom(j){
