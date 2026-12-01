@@ -630,7 +630,7 @@ async function poll(){
     let pct=+findKey(j,PCTK,0);if(pct>0&&pct<=1&&f.sum>50)pct*=100;
     const tRaw=findKey(j,TIMEK,0),tt=tRaw&&!isNaN(Date.parse(tRaw))?new Date(tRaw):new Date();
     const sig=JSON.stringify([res,pct]);
-    if(sig!==lastSig&&!simOn){lastSig=sig;
+    if(sig!==lastSig&&!simOn&&!(snapOK&&CLOSED)){lastSig=sig;
      state={res,esc:Number.isFinite(pct)?Math.round(pct*10)/10:state.esc,t:tt.toISOString(),prev:lastRanks,det};
      draft={res:{...res},esc:state.esc};render(state);syncInputs();
      if(!SIMAPI)try{localStorage.setItem('porra29n',JSON.stringify(state))}catch(e){}}
@@ -740,7 +740,19 @@ function renderPorra(){
 $("anSel").addEventListener('change',renderTerr);
 $("dl").addEventListener('click',()=>{if(!lastTxt){$("dlMsg").textContent='Encara no s\'han rebut dades.';return}
  try{const u=URL.createObjectURL(new Blob([lastTxt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='resultats-29n.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$("dlMsg").textContent='Descarregat.'}catch(e){$("dlMsg").textContent='No s\'ha pogut descarregar.'}});
-if(!SIMAPI)fetch('dades/resultats-29n.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.circunscripciones)){snapOK=true;renderAn(j,'copia')}}).catch(()=>{});
+function freezeFrom(j){
+ const f=fromCircs(j);if(!f||!f.sum)return false;
+ const res=zero(),det={},seen={};
+ f.rows.forEach(x=>{const p=partyOf(x.n);res[p]+=x.s;if(x.s){const c=p+'|'+canonN(x.n);if(seen[c])seen[c][1]+=x.s;else{seen[c]=[x.n,x.s];(det[p]=det[p]||[]).push(seen[c])}}});
+ Object.values(det).forEach(a=>a.sort((u,v)=>v[1]-u[1]));
+ const pct=+j.escrutado, t=j.actualizado&&!isNaN(Date.parse(j.actualizado))?new Date(j.actualizado).toISOString():state.t;
+ state={res,esc:Number.isFinite(pct)?pct:state.esc,t,prev:null,det};lastRanks=null;draft={res:{...res},esc:state.esc};
+ liveOn=false;clearTimeout(liveTimer);const cb=$("liveOn");if(cb)cb.checked=false;
+ render(state);syncInputs();
+ setLive('',`Resultat final desat · ${new Date(t).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})}`);
+ return true;
+}
+if(!SIMAPI)fetch('dades/resultats-29n.json',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const j=JSON.parse(t);if(j&&Array.isArray(j.circunscripciones)){snapOK=true;lastTxt=t;if(CLOSED)freezeFrom(j);renderAn(j,'copia')}}).catch(()=>{});
 
 /* ---------- inici ---------- */
 if(!state.t&&!SIMAPI){try{const l=JSON.parse(localStorage.getItem('porra29n'));mig(l);if(l&&l.res){state=l;lastRanks=l.prev}}catch(e){}}
